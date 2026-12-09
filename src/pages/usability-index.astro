@@ -24,6 +24,7 @@ const dims = AUI.dimensions as { key: string; name: string; weight: number }[];
       <label><input type="checkbox" data-owner /> 只看有站长样本的品牌</label>
       <span class="small" data-count aria-live="polite"></span>
     </div>
+    <p class="small scroll-hint">表格较宽，可左右滑动查看全部列。</p>
     <div class="table-wrap">
       <table class="score-table">
         <thead><tr><th>品牌</th>{dims.map((d) => <th>{d.name.replace('网络连接', '').replace('连接', '').replace('客户端', '').replace('套餐价格与', '').replace('及售后服务', '售后').replace('质量与覆盖', '')}<br /><span class="small">{Math.round(d.weight * 100)}%</span></th>)}<th>综合参考分</th><th>官网（推广链接）</th></tr></thead>

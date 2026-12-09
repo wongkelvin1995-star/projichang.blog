@@ -31,13 +31,18 @@ function dimFacts(b: (typeof BRANDS)[number]): Record<string, string> {
   const vendor = b.testKinds.some((k) => /品牌方提供测速/.test(k));
   const avg = charts[0]?.lines.join(' ').match(/平均延迟\s*([\d.]+)\s*ms/)?.[1];
   const speed = [avg && `延迟图平均 ${avg} ms`, owner && `站长测速 ${owner} 份`].filter(Boolean);
+  // 设备数与退款条款用固定短语概括，避免把长句截断成半句话
+  const dev = b.devices || '';
+  const devicesText = /不限/.test(dev) ? (/限 \d|流量包限/.test(dev) ? '周期套餐不限设备，流量包限设备数' : '不限设备数') : brief(b.devices, 40);
+  const rf = b.refund || '';
+  const refundText = /不支持/.test(rf) ? '不支持' : /未见|未公布|无固定/.test(rf) ? '未公布明确条款' : /^(可申请|提供退款|支持)/.test(rf) ? '可申请，条件以平台为准' : rf ? '需联系客服确认' : '资料未注明';
   return {
     stability: charts.length ? `单时段节点响应记录 ${charts.length} 份，尚无多日样本` : '尚无连接样本',
     speed: speed.length ? speed.join('；') : vendor ? '仅品牌方自测' : '尚无测速样本',
-    usability: `${brief(b.systems, 30)}；${brief(b.devices, 14)}`,
+    usability: `${brief(b.systems, 60)}；${devicesText}`,
     pricing: b.entry ? `入门 ${yuan(b.entry.month)}/月${b.entry.gb ? ` · ${b.entry.gb} GB（¥${(b.entry.month / b.entry.gb).toFixed(3)}/GB）` : ''}` : '资料未注明',
-    nodes: `${b.nodeCount ? `${b.nodeCount} 个` : '数量未注明'}；${brief(b.lineType, 22)}`,
-    support: `${brief(b.supportChannels, 18)}；退款：${brief(b.refund, 16)}`,
+    nodes: `${b.nodeCount ? `${b.nodeCount} 个` : '数量未注明'}；${b.lineType ? brief(b.lineType, 60) : '线路资料未注明'}`,
+    support: `${brief(b.supportChannels, 60)}；退款：${refundText}`,
   };
 }
 
@@ -164,9 +169,10 @@ const jsonld = [
       <button type="button" class="btn" data-view="facts" aria-pressed="true">看资料内容</button>
       <button type="button" class="btn btn-ghost" data-view="evidence" aria-pressed="false">看证据等级</button>
     </div>
+    <p class="small scroll-hint">表格较宽，可左右滑动查看全部列。</p>
     <div class="table-wrap">
       <table class="dim-table" data-view="facts">
-        <thead><tr><th>品牌</th>{dims.map((d) => <th>{d.name.replace('网络连接', '').replace('连接', '').replace('客户端', '').replace('套餐价格与', '').replace('及售后服务', '售后').replace('质量与覆盖', '')}</th>)}<th>参考分</th><th>官网（推广链接）</th></tr></thead>
+        <thead><tr><th>品牌</th>{dims.map((d) => <th>{d.name.replace('网络连接', '').replace('连接', '').replace('客户端', '').replace('套餐价格与', '').replace('及售后服务', '售后').replace('质量与覆盖', '')}</th>)}<th>参考分</th><th>官网<br /><span class="small">推广链接</span></th></tr></thead>
         <tbody>
           {BRANDS.map((b) => {
             const a = AUI.brands[b.slug];
