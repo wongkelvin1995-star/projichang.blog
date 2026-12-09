@@ -1,0 +1,55 @@
+---
+import type { Plan } from '../data/site';
+import { yuan, gb } from '../data/site';
+interface Props { plans: Plan[] }
+const { plans } = Astro.props;
+const cycle = plans.filter((p) => p.type === 'cycle');
+const other = plans.filter((p) => p.type !== 'cycle');
+const cols = [['month', '月付'], ['quarter', '季付'], ['half', '半年付'], ['year', '年付'], ['year2', '两年付'], ['year3', '三年付']].filter(([k]) => cycle.some((p) => p.prices[k] != null));
+const TYPE: Record<string, string> = { annual: '年付小包', oneoff: '不限时流量包', custom: '独享 / 定制', other: '其他' };
+const price = (p: Plan) => p.prices.once != null ? `${yuan(p.prices.once)}（一次性）` : p.prices.year != null ? `${yuan(p.prices.year)}/年` : p.prices.month != null ? `${yuan(p.prices.month)}/月` : '—';
+const unit = (p: Plan) => {
+  if (!p.trafficGB) return '—';
+  if (p.prices.once != null) return `¥${(p.prices.once / p.trafficGB).toFixed(3)}`;
+  if (p.prices.year != null) return `¥${(p.prices.year / 12 / p.trafficGB).toFixed(3)}`;
+  if (p.prices.month != null) return `¥${(p.prices.month / p.trafficGB).toFixed(3)}`;
+  return '—';
+};
+---
+{cycle.length > 0 && (
+  <div class="table-wrap">
+    <table>
+      <caption class="small" style="caption-side:bottom;padding:6px 10px;text-align:left">周期套餐（流量按月重置）。「月付每 GB」= 月付价 ÷ 每月流量，为本站演算。</caption>
+      <thead><tr><th>套餐</th><th class="num">每月流量</th>{cols.map(([, l]) => <th class="num">{l}</th>)}<th class="num">月付每 GB</th></tr></thead>
+      <tbody>
+        {cycle.map((p) => (
+          <tr>
+            <td>{p.name}{p.note && <span class="small">（{p.note}）</span>}</td>
+            <td class="num">{gb(p.trafficGB)}</td>
+            {cols.map(([k]) => <td class="num">{yuan(p.prices[k])}</td>)}
+            <td class="num">{p.prices.month != null && p.trafficGB ? `¥${(p.prices.month / p.trafficGB).toFixed(3)}` : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+{other.length > 0 && (
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>类型</th><th>套餐</th><th class="num">流量</th><th class="num">价格</th><th class="num">折合每 GB</th><th>备注</th></tr></thead>
+      <tbody>
+        {other.map((p) => (
+          <tr>
+            <td>{TYPE[p.type]}</td>
+            <td>{p.name}</td>
+            <td class="num">{p.trafficGB ? `${p.trafficGB} GB${p.trafficMonthly ? '/月' : ''}` : '—'}</td>
+            <td class="num">{price(p)}</td>
+            <td class="num">{unit(p)}</td>
+            <td>{p.note || '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}

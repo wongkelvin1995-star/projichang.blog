@@ -1,0 +1,543 @@
+---
+import Base from '../layouts/Base.astro';
+import Tools from '../components/Tools.astro';
+import { getCollection } from 'astro:content';
+import { SITE, HOME_META, BRANDS, AUI, STATS, ARTICLE_GROUPS, LEVEL_LABEL, testLabel, yuan, hasOwnerTest, auiStatus } from '../data/site';
+import { FAQ } from '../data/faq';
+
+const reviews = Object.fromEntries((await getCollection('reviews')).map((r) => [r.data.brand, r.data]));
+const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const speedtests = (await getCollection('speedtests')).sort((a, b) => a.data.timeWindow.localeCompare(b.data.timeWindow));
+const dims = AUI.dimensions as { key: string; name: string; weight: number }[];
+const brandName = (slug: string) => BRANDS.find((b) => b.slug === slug)?.name ?? slug;
+
+const byEntry = BRANDS.filter((b) => b.entry).slice().sort((a, b) => a.entry!.month / (a.entry!.gb || 1) - b.entry!.month / (b.entry!.gb || 1));
+const cheapest = BRANDS.filter((b) => b.entry).slice().sort((a, b) => a.entry!.month - b.entry!.month).slice(0, 6);
+const annuals = BRANDS.filter((b) => b.annualSmall).slice().sort((a, b) => a.annualSmall!.year - b.annualSmall!.year);
+const bigTraffic = BRANDS.filter((b) => b.top && (b.top.gb || 0) >= 1500);
+const withOwner = BRANDS.filter(hasOwnerTest);
+const refundNo = BRANDS.filter((b) => /不支持退款/.test(b.refund || ''));
+const multiRegion = BRANDS.filter((b) => /韩国|欧洲|马来西亚/.test(b.nodeRegions || ''));
+
+// 首页第 08 节：各维度「目前已知的内容」。有测试记录写测试记录，没有则写品牌资料中的对应信息，不产生分数。
+const brief = (s: string | null, max = 26) => {
+  if (!s) return '资料未注明';
+  const t = s.replace(/（[^）]*）/g, '').replace(/\s*\d+(\.\d+)*\s*及以上/g, '').split(/[；。]/)[0].trim();
+  return t.length > max ? t.slice(0, max) + '…' : t;
+};
+function dimFacts(b: (typeof BRANDS)[number]): Record<string, string> {
+  const charts = b.tests.filter((t) => t.kind === '宽带节点实测图' && t.lines.some((l) => /平均延迟/.test(l)));
+  const owner = b.tests.filter((t) => t.kind === '站长实测').length;
+  const vendor = b.testKinds.some((k) => /品牌方提供测速/.test(k));
+  const avg = charts[0]?.lines.join(' ').match(/平均延迟\s*([\d.]+)\s*ms/)?.[1];
+  const speed = [avg && `延迟图平均 ${avg} ms`, owner && `站长测速 ${owner} 份`].filter(Boolean);
+  return {
+    stability: charts.length ? `单时段节点响应记录 ${charts.length} 份，尚无多日样本` : '尚无连接样本',
+    speed: speed.length ? speed.join('；') : vendor ? '仅品牌方自测' : '尚无测速样本',
+    usability: `${brief(b.systems, 30)}；${brief(b.devices, 14)}`,
+    pricing: b.entry ? `入门 ${yuan(b.entry.month)}/月${b.entry.gb ? ` · ${b.entry.gb} GB（¥${(b.entry.month / b.entry.gb).toFixed(3)}/GB）` : ''}` : '资料未注明',
+    nodes: `${b.nodeCount ? `${b.nodeCount} 个` : '数量未注明'}；${brief(b.lineType, 22)}`,
+    support: `${brief(b.supportChannels, 18)}；退款：${brief(b.refund, 16)}`,
+  };
+}
+
+const sec = (n: number) => String(n).padStart(2, '0');
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: SITE.enName, url: SITE.url + '/', inLanguage: 'zh-CN', publisher: { '@type': 'Person', name: SITE.author, url: SITE.url + '/author/anan/' } },
+  { '@context': 'https://schema.org', '@type': 'Blog', name: SITE.name, url: SITE.url + '/', description: HOME_META.description, author: { '@type': 'Person', name: SITE.author } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: '品牌资料库（收录顺序，非排名）', itemListElement: BRANDS.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: `${SITE.url}/brands/${b.slug}/` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={HOME_META.title} description={HOME_META.description} path="/" jsonld={jsonld}>
+  <!-- 02 核心标题 -->
+  <header class="section">
+    <h1 class="home-h1">好用的机场推荐：寻找值得长期使用的好机场</h1>
+    <p class="lede">什么样的机场才算好机场？从真实网络需求出发，了解不同机场品牌，找到适合自己长期使用的网络服务。</p>
+    <p class="byline"><span>编辑：<a href="/author/anan/">啊南</a></span><span>资料核查日期：{SITE.dataDate}</span><span>品牌资料：{STATS.brands} 家（用户提供资料）</span><span><a href="/disclosure/">含推广链接，见披露</a></span></p>
+    <nav class="toc" aria-label="本页目录">
+      <strong>本页内容</strong>
+      <ol>
+        <li><a href="#about">关于好用的机场</a></li>
+        <li><a href="#what">什么样的机场才算好用</a></li>
+        <li><a href="#standards">六大评价标准</a></li>
+        <li><a href="#overview">好用的机场推荐总览</a></li>
+        <li><a href="#aui">机场好用指数</a></li>
+        <li><a href="#summaries">20 家机场使用体验摘要</a></li>
+        <li><a href="#compare">使用体验横向对比</a></li>
+        <li><a href="#needs">按使用需求分类</a></li>
+        <li><a href="#pricing">套餐价格与成本</a></li>
+        <li><a href="#speedtest">真实测速档案</a></li>
+        <li><a href="#guide">选购指南与风险</a></li>
+        <li><a href="#articles">25 篇原创文章</a></li>
+        <li><a href="#faq">30 条常见问题</a></li>
+        <li><a href="#author">作者与编辑标准</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <!-- 03 -->
+  <section class="section" id="about">
+    <h2><span class="sec-no">{sec(3)}</span>关于好用的机场</h2>
+    <div class="prose">
+      <p>好用的机场是一个专注于<a href="/brands/">机场推荐</a>、<a href="/experience/">机场品牌研究</a>及网络服务使用体验的中文博客。本站围绕网络稳定性、连接速度、节点质量、套餐价格、客户端易用性及售后服务等多个维度，整理和分享值得关注的机场品牌。</p>
+      <p>一个真正<a href="/usability-index/">好用的机场</a>，不仅需要合理的套餐价格，还需要兼顾网络连接体验、流量配置、设备兼容性及长期使用成本。不同机场具有不同的品牌定位，有些适合日常网络访问，有些侧重跨境办公、AI 工具及影音娱乐，也有部分品牌适合追求高性价比与大流量的用户。</p>
+      <p>本站通过机场品牌资料、<a href="/pricing/">套餐价格对比</a>、<a href="/speedtest/">节点测试记录</a>及原创选购分析，为读者提供具有参考价值的机场推荐内容。无论您正在寻找<a href="/value/">便宜好用的机场</a>、<a href="/long-term-use/">适合长期使用</a>的<a href="/articles/what-makes-airport-usable/">好机场</a>，还是希望进一步了解不同品牌之间的实际差异，都可以通过本站的推荐与研究内容进行比较，找到符合自身需求的机场服务。</p>
+      <p class="home-motto">以使用需求为导向，以品牌资料为基础，以长期使用价值为参考。</p>
+      <p>目前资料库收录了 {STATS.brands} 家品牌、{STATS.plans} 个套餐条目，资料来自用户提供的品牌资料文件，核查日期为 {SITE.dataDate}。其中 {STATS.ownerCharts} 家有站长提供的节点延迟记录，{STATS.noTests} 家暂时没有任何测速记录。需要事先说明的是：这些资料尚未经过本站的独立复测，所以本站目前<strong>没有任何品牌的实测综合分</strong>。<a href="/usability-index/">机场好用指数</a>页面上的分数是按资料和单次样本计算的参考分，用来帮助比较和筛选，不是长期使用的结论。读者在这里还能看到每家品牌已有哪些证据、还缺哪些证据。</p>
+      <p>如果你是第一次接触这类服务，建议从<a href="/guides/">机场选购指南</a>和<a href="/beginner-friendly/">新手专题</a>读起；如果你已经有目标品牌，可以直接查看<a href="/brands/">品牌资料库</a>或用<a href="/compare/">对比工具</a>把两三家放在一起看。使用任何网络访问服务之前，请了解并遵守所在地适用的法律法规及服务条款。</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="section" id="what">
+    <h2><span class="sec-no">{sec(4)}</span>什么样的机场才算好用</h2>
+    <div class="prose">
+      <p>「好用」常被简化成三种说法：便宜、节点多、测速高。这三样都容易量化，也都容易误导。价格低可能对应的是很少的流量或限时活动；节点多不代表你常用的那个地区节点够用；一张测速截图只说明那一分钟的状态。本站资料库里就有现成的例子：同一个品牌，上午的一次测试下载接近 200 Mbps，晚高峰的另一次测试只有十几 Mbps。</p>
+      <p>本站对好用的定义更接近日常感受：<strong>打开就能连上，连上之后在自己常用的时段不掉线，速度够自己的用途，客户端不需要研究就会用，套餐不多花钱，出了问题找得到人。</strong>这六句话分别对应稳定性、速度、易用性、价格、节点与售后六个维度。其中稳定性和易用性权重最高，因为它们决定了一项服务「能不能每天用」，而它们恰恰也是最难从宣传资料里看出来的。</p>
+      <p>因此，判断一家机场是否好用，需要把「服务商说了什么」和「有什么证据」分开看。本站每个品牌页面都按这个思路组织：先列资料，再列证据，最后写明哪些结论目前还下不了。更完整的讨论见<a href="/articles/what-makes-airport-usable/">《好用的机场应该具备哪些条件》</a>。</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="section" id="standards">
+    <h2><span class="sec-no">{sec(5)}</span>好用的机场六大评价标准</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>评价维度</th><th class="num">权重</th><th>研究什么</th><th>最低证据要求</th></tr></thead>
+        <tbody>
+          <tr><td>网络连接稳定性</td><td class="num">25%</td><td>连接成功率、中断情况、不同时段表现</td><td>至少 14 天、3 个以上时段（含晚高峰）、6 份以上样本</td></tr>
+          <tr><td>连接速度与延迟</td><td class="num">20%</td><td>延迟、下载、上传、抖动、丢包</td><td>同一环境下至少 3 份含晚高峰的速度样本</td></tr>
+          <tr><td>客户端易用性</td><td class="num">20%</td><td>安装、登录、切换节点、故障提示</td><td>10 项操作检查清单的实际体验记录</td></tr>
+          <tr><td>套餐价格与性价比</td><td class="num">15%</td><td>月均成本、每 GB 成本、计费灵活度</td><td>结算页实际价格的核实记录</td></tr>
+          <tr><td>节点质量与覆盖</td><td class="num">10%</td><td>地区覆盖、节点响应率、线路信息</td><td>节点可用性实测及线路信息核查</td></tr>
+          <tr><td>客服及售后服务</td><td class="num">10%</td><td>渠道、响应速度、退款条件</td><td>至少 2 条实际处理记录</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">权重与证据要求属于本站自定义的编辑标准（AUI v{AUI.version}），完整评分规则见<a href="/methodology/">评价方法</a>。</p>
+  </section>
+
+  <!-- 06 -->
+  <section class="section" id="stats">
+    <h2><span class="sec-no">{sec(6)}</span>本站资料研究概况</h2>
+    <div class="stats">
+      <div class="stat"><b>{STATS.brands}</b><span>品牌资料</span></div>
+      <div class="stat"><b>{STATS.plans}</b><span>套餐条目</span></div>
+      <div class="stat"><b>{speedtests.length}</b><span>测速图档案</span></div>
+      <div class="stat"><b>{STATS.ownerTests}</b><span>站长实测记录</span></div>
+      <div class="stat"><b>{articles.length}</b><span>原创文章</span></div>
+      {STATS.auiScored > 0 && <div class="stat"><b>{STATS.auiScored}</b><span>已生成 AUI 综合分</span></div>}
+    </div>
+    <p class="small">以上数字由构建脚本根据实际数据自动统计。资料更新日期：{SITE.dataDate}。品牌方提供的自测记录 {STATS.vendorTests} 份，未计入「站长实测」。</p>
+  </section>
+
+  <!-- 07 -->
+  <section class="section" id="overview">
+    <h2><span class="sec-no">{sec(7)}</span>好用的机场推荐总览</h2>
+    <p>下表列出资料库中的全部 {STATS.brands} 家品牌。<strong>排列顺序是资料库的收录顺序，不代表测试排名，也不代表推荐程度。</strong>「核心定位」来自本站对品牌资料的归纳，「测试记录」一栏说明目前掌握的证据类型。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>品牌</th><th>核心定位（依据品牌资料）</th><th class="num">入门月付</th><th>测试记录</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr>
+              <td class="num">{sec(b.order)}</td>
+              <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+              <td>{reviews[b.slug]?.positioning ?? b.positioning}</td>
+              <td class="num">{b.entry ? `${yuan(b.entry.month)} / ${b.entry.gb} GB` : '—'}</td>
+              <td>{testLabel(b)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note warn">本站品牌页面包含推广链接，读者通过链接购买时本站可能获得返利。推广关系不影响上表的排列方式（始终为收录顺序），详见<a href="/disclosure/">商业推广关系披露</a>。</p>
+  </section>
+
+  <!-- 08 -->
+  <section class="section" id="aui">
+    <h2><span class="sec-no">{sec(8)}</span>机场好用指数排行榜</h2>
+    <p>机场好用指数（AUI）有两层分数。<strong>实测评分</strong>要求每个维度的证据达到最低要求，目前 {STATS.brands} 家品牌中已生成实测综合分的为 {STATS.auiScored} 家。在此之前，本站按品牌资料和已有的单次样本给每家算了一个<strong>资料参考分</strong>，可以在<a href="/usability-index/">机场好用指数</a>页面按综合分或单个维度排序筛选。下表仍按资料库收录顺序排列，最后两列是综合参考分和官网链接。</p>
+    <p>在综合分出来之前，下表按六个维度列出<strong>目前已经知道的内容</strong>：有测试记录的写测试记录，没有的写品牌资料里的对应信息。每格前面的小方块表示这条信息的证据等级，可以用下面的按钮切换成只看证据等级。</p>
+    <div class="view-switch" data-view-switch>
+      <button type="button" class="btn" data-view="facts" aria-pressed="true">看资料内容</button>
+      <button type="button" class="btn btn-ghost" data-view="evidence" aria-pressed="false">看证据等级</button>
+    </div>
+    <div class="table-wrap">
+      <table class="dim-table" data-view="facts">
+        <thead><tr><th>品牌</th>{dims.map((d) => <th>{d.name.replace('网络连接', '').replace('连接', '').replace('客户端', '').replace('套餐价格与', '').replace('及售后服务', '售后').replace('质量与覆盖', '')}</th>)}<th>参考分</th><th>官网（推广链接）</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => {
+            const a = AUI.brands[b.slug];
+            const f = dimFacts(b);
+            return (
+              <tr>
+                <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+                {dims.map((d) => (
+                  <td>
+                    <span class={`cov cov-${a.coverage[d.key].level}`} title={LEVEL_LABEL[a.coverage[d.key].level]}></span>
+                    {a.scores[d.key] != null && <strong class="dim-score">{a.scores[d.key]} 分</strong>}
+                    <span class="small v-facts">{f[d.key]}</span>
+                    <span class="small v-evidence">{LEVEL_LABEL[a.coverage[d.key].level].replace(' / 服务商自述', '')}</span>
+                  </td>
+                ))}
+                <td><strong>{a.state === 'scored' ? a.total : a.refTotal}</strong></td>
+                <td>{b.promoUrl ? <a class="btn btn-sm" href={b.promoUrl} rel="sponsored nofollow noopener" target="_blank">前往官网</a> : <span class="small">暂无链接</span>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="small"><span class="cov cov-none"></span>暂无证据　<span class="cov cov-vendor"></span>仅资料或服务商自述　<span class="cov cov-partial"></span>有部分第一手样本　<span class="cov cov-complete"></span>证据完整。详见<a href="/usability-index/">机场好用指数</a>页面。</p>
+    <p class="note warn">最后一列是推广链接，读者通过链接注册或购买时本站可能获得返利。表格按资料库收录顺序排列，不是测试排名；标为「仅资料」的内容来自品牌资料，本站尚未独立验证。详见<a href="/disclosure/">商业推广关系披露</a>。</p>
+    <script is:inline>
+      document.querySelectorAll('[data-view-switch]').forEach((box) => {
+        const table = box.parentElement.querySelector('.dim-table');
+        box.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
+          table.dataset.view = btn.dataset.view;
+          box.querySelectorAll('button').forEach((x) => {
+            const on = x === btn;
+            x.classList.toggle('btn-ghost', !on);
+            x.setAttribute('aria-pressed', String(on));
+          });
+        }));
+      });
+    </script>
+  </section>
+
+  <!-- 09 -->
+  <section class="section" id="summaries">
+    <h2><span class="sec-no">{sec(9)}</span>{STATS.brands} 家机场完整使用体验摘要</h2>
+    <p class="small">每段摘要依据现有品牌资料独立撰写，说明该品牌在哪些条件下可能好用、有哪些已知限制。未经本站长期使用验证。</p>
+    {BRANDS.map((b) => (
+      <article class="brand-entry">
+        <h3><a href={`/brands/${b.slug}/`}>{b.name}好用吗？</a></h3>
+        <div class="brand-meta">
+          {b.entry && <span class="tag">入门 {yuan(b.entry.month)}/月 · {b.entry.gb} GB</span>}
+          {b.nodeCount && <span class="tag tag-mute">资料标注 {b.nodeCount} 个节点</span>}
+          <span class={`tag ${hasOwnerTest(b) ? '' : 'tag-mute'}`}>{testLabel(b)}</span>
+          <span class="tag">{auiStatus(b.slug)}</span>
+        </div>
+        <p>{reviews[b.slug]?.summary}</p>
+        <p class="small"><a href={`/brands/${b.slug}/`}>阅读{b.name}完整使用体验研究 →</a></p>
+      </article>
+    ))}
+  </section>
+
+  <!-- 10 -->
+  <section class="section" id="compare">
+    <h2><span class="sec-no">{sec(10)}</span>机场使用体验横向对比表</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th class="num">入门月付</th><th class="num">入门流量</th><th class="num">每 GB</th><th>设备数</th><th>使用方式</th><th>测试情况</th><th>AUI</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr>
+              <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+              <td class="num">{b.entry ? yuan(b.entry.month) : '—'}</td>
+              <td class="num">{b.entry?.gb ? `${b.entry.gb} GB` : '—'}</td>
+              <td class="num">{b.entry?.gb ? `¥${(b.entry.month / b.entry.gb).toFixed(3)}` : '—'}</td>
+              <td>{b.devices ?? '资料未注明'}</td>
+              <td>{(b.usage ?? '资料未注明').replace('，账号登录即可连接', '登录')}</td>
+              <td>{testLabel(b)}</td>
+              <td>{auiStatus(b.slug)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">需要更细的对比，可使用<a href="/compare/">品牌体验比较器</a>选择 2–4 家并排查看。</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="section" id="needs">
+    <h2><span class="sec-no">{sec(11)}</span>不同使用需求的机场分类</h2>
+    <p>下面的分类只依据资料中可以核对的条件（价格、流量、节点地区、测试记录类型），不涉及体验优劣的判断。</p>
+    <div class="grid2">
+      <div class="card"><h3>预算优先：入门月付最低</h3><p>{cheapest.map((b) => <><a href={`/brands/${b.slug}/`}>{b.name}</a>（{yuan(b.entry!.month)}）　</>)}</p><p class="small">入门档每月流量 100–150 GB 不等，比较时请同时看每 GB 成本。</p></div>
+      <div class="card"><h3>低频使用：年付小包</h3><p>{annuals.slice(0, 7).map((b) => <><a href={`/brands/${b.slug}/`}>{b.name}</a>（{yuan(b.annualSmall!.year)}/年）　</>)}</p><p class="small">每月 40–80 GB，适合偶尔使用；年付意味着提前支付全年费用。</p></div>
+      <div class="card"><h3>大流量需求：顶档 ≥ 1500 GB/月</h3><p>{bigTraffic.map((b) => <><a href={`/brands/${b.slug}/`}>{b.name}</a>（{b.top!.gb} GB）　</>)}</p><p class="small">适合多人共用或长时间高清视频；流量按月重置，一般不结转。</p></div>
+      <div class="card"><h3>想先看测试记录：有站长样本</h3><p>{withOwner.map((b) => <><a href={`/brands/${b.slug}/`}>{b.name}</a>　</>)}</p><p class="small">均为单一时段样本，时段各不相同，不能互相比较。</p></div>
+      <div class="card"><h3>节点地区较多</h3><p>{multiRegion.map((b) => <><a href={`/brands/${b.slug}/`}>{b.name}</a>　</>)}</p><p class="small">资料标注除港台日新美之外还有其他地区；部分品牌的地区清单与测速样本不一致。</p></div>
+      <div class="card"><h3>需留意退款条件</h3><p>{refundNo.map((b) => <><a href={`/brands/${b.slug}/`}>{b.name}</a>　</>)}</p><p class="small">资料写明不支持退款或特殊商品不退；其余品牌多为「以客服答复为准」。</p></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="section" id="beginner">
+    <h2><span class="sec-no">{sec(12)}</span>哪些机场适合新手</h2>
+    <div class="prose">
+      <p>对新手来说，决定体验的往往不是速度，而是「装好、登录、连上」这三步是否顺利。从资料看，{BRANDS.filter((b) => /官方客户端/.test(b.usage || '')).length} 家品牌都以官方客户端、账号登录为主要使用方式，这降低了手动导入订阅和配置规则的门槛。但有三点需要新手提前知道：第一，iOS 设备的获取方式常常需要联系客服；第二，订阅链接一般不在用户中心直接显示；第三，多数品牌没有免费试用。</p>
+      <p>本站目前没有第一手的客户端操作记录，因此不评价任何一家的界面与流畅度。给新手的建议是按条件挑选而非按名气：先确认自己的系统在支持列表里，选月付或最小套餐，在自己常用的时段用上一周。详见<a href="/beginner-friendly/">新手好用的机场</a>专题与<a href="/articles/beginner-choosing-by-client/">新手选择指南</a>。</p>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="section" id="longterm">
+    <h2><span class="sec-no">{sec(13)}</span>哪些机场适合长期使用</h2>
+    <div class="prose">
+      <p>「适合长期使用」是本站最谨慎对待的结论。它需要跨越数周的多时段连接记录、价格与规则的变动历史、实际的售后处理记录——这些本站目前一项都没有。资料库中还有多家品牌成立于 2026 年，运营时间本身就不长。所以现阶段本站<strong>不认定任何品牌「适合长期使用」</strong>。</p>
+      <p>可以做的是比较长期订阅的条件：哪些品牌提供年付及以上周期、折扣多少、退款条款如何表述。例如资料库中 {BRANDS.filter((b) => b.plans.some((p) => p.type === 'cycle' && p.prices.year != null)).length} 家品牌的周期套餐有年付价格，{refundNo.length} 家写明不支持退款。在没有长期证据之前，把长周期当作「观察满意后的选项」而不是首购选项，会更稳妥。详见<a href="/long-term-use/">适合长期使用的机场</a>专题。</p>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section class="section" id="stable">
+    <h2><span class="sec-no">{sec(14)}</span>好用又稳定的机场</h2>
+    <div class="prose">
+      <p>稳定性在 AUI 中权重最高，证据要求也最高。目前掌握的只有单一时段的节点响应记录：</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>测试时段</th><th class="num">统计节点</th><th class="num">响应</th><th class="num">超时</th><th class="num">响应率</th><th>档案</th></tr></thead>
+        <tbody>
+          {speedtests.map((s) => (
+            <tr>
+              <td>{brandName(s.data.brand)}</td><td>{s.data.timeWindow}</td>
+              <td class="num">{s.data.nodesTotal}</td><td class="num">{s.data.nodesResponded}</td><td class="num">{s.data.nodesTimeout}</td>
+              <td class="num">{((s.data.nodesResponded / s.data.nodesTotal) * 100).toFixed(1)}%</td>
+              <td><a href={`/speedtest/${s.id}/`}>查看</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>这些数字说明「那一个小时里有多少节点有响应」，不能说明下一周、下一个时段的情况，也不能在品牌之间横向比较——它们取自凌晨、早间、下午、傍晚和晚间五个不同时段。真正的稳定性判断方法见<a href="/stability/">好用又稳定的机场</a>专题。</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="section" id="cheap">
+    <h2><span class="sec-no">{sec(15)}</span>好用又便宜的机场</h2>
+    <p>便宜可以算出来，好用需要证据。下表按入门周期套餐的每 GB 成本由低到高列出前 10 家，仅反映资料中的价格条件：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>入门套餐</th><th class="num">月付</th><th class="num">每月流量</th><th class="num">每 GB 成本</th><th>退款（资料原文）</th></tr></thead>
+        <tbody>
+          {byEntry.slice(0, 10).map((b) => (
+            <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.entry!.name}</td><td class="num">{yuan(b.entry!.month)}</td><td class="num">{b.entry!.gb} GB</td><td class="num">¥{(b.entry!.month / (b.entry!.gb || 1)).toFixed(3)}</td><td>{b.refund ?? '资料未注明'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">未计入优惠码。每 GB 成本低不等于体验好，详见<a href="/value/">好用又便宜的机场</a>专题。</p>
+  </section>
+
+  <!-- 16 -->
+  <section class="section" id="pricing">
+    <h2><span class="sec-no">{sec(16)}</span>机场套餐价格对比</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th class="num">入门月付</th><th class="num">入门年付</th><th class="num">顶档月付</th><th class="num">顶档流量</th><th class="num">年付小包</th><th>流量重置</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => {
+            const e = b.plans.find((p) => p.name === b.entry?.name);
+            return (
+              <tr>
+                <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+                <td class="num">{b.entry ? yuan(b.entry.month) : '—'}</td>
+                <td class="num">{e?.prices.year != null ? yuan(e.prices.year) : '资料无'}</td>
+                <td class="num">{b.top ? yuan(b.top.month) : '—'}</td>
+                <td class="num">{b.top?.gb ? `${b.top.gb} GB` : '—'}</td>
+                <td class="num">{b.annualSmall ? `${yuan(b.annualSmall.year)}/年 · ${b.annualSmall.gb} GB/月` : '资料无'}</td>
+                <td>每月重置</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">价格为用户提供资料，未在结算页核实。完整套餐见<a href="/pricing/">机场套餐价格与使用成本</a>。</p>
+  </section>
+
+  <!-- 17 -->
+  <section class="section" id="value">
+    <h2><span class="sec-no">{sec(17)}</span>机场套餐性价比研究</h2>
+    <div class="prose">
+      <p>标价和实际使用成本之间至少隔着四件事。<strong>其一是流量利用率</strong>：周期流量每月重置、不结转，买 300 GB 只用 60 GB，实际每 GB 成本是标称的五倍。<strong>其二是计费周期</strong>：年付折算的月均价格不是一个可以单独购买的价格，它的前提是一次付清十二个月。<strong>其三是附加条件</strong>：优惠码往往只适用于周期套餐且限新用户，不限时流量包可能限制设备数。<strong>其四是退出成本</strong>：退款条件不明确时，长周期的折扣实际上是用灵活性换来的。</p>
+      <p>资料库里还能看到一些不符合直觉的定价：有的品牌高一档套餐的每 GB 单价反而高于低一档，有的年付价高于两次半年付之和。这些情况本站未作修正，已记录在资料核查报告中并在对应品牌页说明。结论是：性价比要用自己的用量去算，而不是看档位名称。</p>
+    </div>
+  </section>
+
+  <!-- 18 -->
+  <section class="section" id="calculator">
+    <h2><span class="sec-no">{sec(18)}</span>机场长期订阅成本计算器</h2>
+    <Tools show={['cost', 'pergb']} />
+    <p class="small">更多工具（需求筛选器、品牌比较器、购买前检查清单）见<a href="/tools/">消费者决策工具</a>。</p>
+  </section>
+
+  <!-- 19 -->
+  <section class="section" id="client">
+    <h2><span class="sec-no">{sec(19)}</span>机场客户端易用性研究</h2>
+    <p>本站尚无实际的客户端体验记录，以下只整理资料中与易用性相关的条件。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>支持系统</th><th>第三方客户端</th><th>订阅链接获取</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.systems ?? '资料未注明'}</td><td>{b.thirdParty ?? '资料未注明'}</td><td>{b.subscription ?? '资料未注明'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">评价标准与完整说明见<a href="/client-experience/">机场客户端使用体验</a>。</p>
+  </section>
+
+  <!-- 20 -->
+  <section class="section" id="support">
+    <h2><span class="sec-no">{sec(20)}</span>机场服务体验与售后研究</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>客服渠道</th><th>客服时间</th><th>退款</th><th>试用</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.supportChannels ?? '资料未注明'}</td><td>{b.supportHours ?? '资料未注明'}</td><td>{b.refund ?? '资料未注明'}</td><td>{b.trial ?? '资料未注明'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">以上为资料原文，属于服务商自述，本站没有实际工单处理记录。「7×24」「24 小时」等表述的具体含义（在线还是回复时限、人工还是 AI）请向客服确认。</p>
+  </section>
+
+  <!-- 21 -->
+  <section class="section" id="speedtest">
+    <h2><span class="sec-no">{sec(21)}</span>真实机场测速档案</h2>
+    <p>本站收录了 {speedtests.length} 张站长提供的节点延迟整理图，每张都建立了独立档案，包含原图、文字数据表和八段解说。</p>
+    <div class="grid2">
+      {speedtests.map((s) => (
+        <div class="card">
+          <h3><a href={`/speedtest/${s.id}/`}>{brandName(s.data.brand)} · {s.data.timeWindow}</a></h3>
+          <p>{s.data.period}。统计 {s.data.nodesTotal} 个节点，响应 {s.data.nodesResponded} 个，平均延迟 {s.data.avgMs} ms（{s.data.minMs}–{s.data.maxMs} ms）。</p>
+          <p class="small">测试日期：{s.data.testDate}｜下载 / 上传：图中未包含</p>
+        </div>
+      ))}
+    </div>
+    <p class="small" style="margin-top:12px"><a href="/speedtest/">进入机场真实测速研究 →</a></p>
+  </section>
+
+  <!-- 22 -->
+  <section class="section" id="speed-read">
+    <h2><span class="sec-no">{sec(22)}</span>机场测速表现解读</h2>
+    <div class="prose">
+      <p>读测速记录时，先问三个问题：<strong>测的是什么、在什么条件下测的、由谁测的。</strong>本站的五张延迟图测的是客户端里的节点延迟（毫秒），它反映节点有没有响应、响应快不快，但不包含下载速度、上传速度、抖动和丢包。测试地点只注明「中国」，运营商和设备未知。</p>
+      <p>延迟与速度是两回事。资料库中某品牌的延迟图显示日本节点平均不到 50 ms，而另一天用测速工具测同一地区节点得到的是 107.85 ms 延迟、121.6 ms 抖动——测量方式不同，数字就不同。同样，品牌方在高带宽测试线路上得到的数百 Mbps 读数，反映的是节点带宽上限，不是家用宽带晚高峰的实际速度。指标含义详见<a href="/articles/how-to-read-speedtest/">《机场测速怎么看》</a>。</p>
+    </div>
+  </section>
+
+  <!-- 23 -->
+  <section class="section" id="stability-method">
+    <h2><span class="sec-no">{sec(23)}</span>机场网络稳定性研究</h2>
+    <div class="prose">
+      <p>稳定性不是一个瞬时指标，而是「在一段时间里表现是否一致」。本站要求的最低样本是：至少 14 天的时间跨度、至少 3 个不同时段且必须包含 19:00–23:00 的晚高峰、总计不少于 6 份连接记录，并附带连接中断的记录。这个门槛并不高，但目前没有任何品牌的资料能够满足。</p>
+      <p>现有的每份延迟图只覆盖一个小时。它们能告诉读者的是「在那个时段，某地区是否有节点超时」，例如某张图里一个地区仅有的 1 个节点超时、另一张图里个别节点延迟超过 200 ms。这类信息适合用来提出问题（这个地区的节点够不够用），不适合用来下结论。本站会在取得多时段样本后更新<a href="/stability/">稳定性专题</a>。</p>
+    </div>
+  </section>
+
+  <!-- 24 -->
+  <section class="section" id="nodes">
+    <h2><span class="sec-no">{sec(24)}</span>机场节点质量与线路研究</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>节点地区与数量（资料原文）</th><th>线路类型（服务商自述）</th><th>协议</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.nodeRegions ?? '资料未注明'}</td><td>{b.lineType ?? '见品牌页'}</td><td>{b.protocol ?? '资料未注明'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">IEPL、IPLC、BGP 等线路名称均为服务商自述，本站未做独立核验；节点名称中带有线路字样也不代表线路类型已被验证。详见<a href="/network-quality/">机场节点质量研究</a>。</p>
+  </section>
+
+  <!-- 25 -->
+  <section class="section" id="environment">
+    <h2><span class="sec-no">{sec(25)}</span>机场使用环境差异研究</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>变量</th><th>可能造成的差异</th><th>读者可以怎么做</th></tr></thead>
+        <tbody>
+          <tr><td>使用时段</td><td>晚间 20:00–23:00 负载最高，延迟与丢包更易上升</td><td>在自己常用的时段试用，而不是只在空闲时测试</td></tr>
+          <tr><td>运营商</td><td>电信、联通、移动到同一入口的路由不同</td><td>查看测速记录是否注明运营商；本站多数记录未注明</td></tr>
+          <tr><td>所在地区</td><td>距离入口节点的远近影响基础延迟</td><td>不把别人的延迟数字直接当作自己的预期</td></tr>
+          <tr><td>设备与系统</td><td>客户端版本、系统代理模式不同，体验不同</td><td>逐台设备确认支持方式</td></tr>
+          <tr><td>本地网络</td><td>Wi-Fi 干扰、路由器性能会被误认为节点问题</td><td>出现卡顿时先排除本地因素</td></tr>
+          <tr><td>使用用途</td><td>网页、视频、会议、下载对指标的要求不同</td><td>按用途看指标：会议看抖动，下载看带宽</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">延伸阅读：<a href="/articles/network-environment-factors/">机场连接体验受到哪些网络环境因素影响</a>、<a href="/articles/why-user-reviews-differ/">为什么不同用户评价不同</a>。</p>
+  </section>
+
+  <!-- 26 -->
+  <section class="section" id="guide">
+    <h2><span class="sec-no">{sec(26)}</span>好用的机场选购指南</h2>
+    <ol>
+      <li><strong>先写需求，再看品牌。</strong>每月流量、常用时段、设备清单、预算上限。</li>
+      <li><strong>用条件筛选套餐。</strong>用<a href="/tools/">需求筛选器</a>按预算和流量缩小范围。</li>
+      <li><strong>看证据而不是看形容词。</strong>有没有与你使用时段接近的测速记录？是谁测的？</li>
+      <li><strong>确认使用条件。</strong>设备支持方式、订阅链接获取、流量是否结转、是否限设备。</li>
+      <li><strong>确认退出条件。</strong>退款怎么处理，最好取得客服的书面答复。</li>
+      <li><strong>从小买起。</strong>先月付或最小套餐，在常用时段使用一到两周。</li>
+      <li><strong>满意后再考虑长周期。</strong>用<a href="#calculator">成本计算器</a>比较节省金额与提前支付的风险。</li>
+    </ol>
+    <p class="small">完整版见<a href="/guides/">好用的机场选购指南</a>和<a href="/articles/pre-purchase-checklist/">购买前检查清单</a>。</p>
+  </section>
+
+  <!-- 27 -->
+  <section class="section" id="risks">
+    <h2><span class="sec-no">{sec(27)}</span>机场使用风险及常见误区</h2>
+    <div class="grid2">
+      <div class="card"><h3>低价陷阱</h3><p>远低于官方入门价的「特价」「一折码」多来自第三方转售或仿冒渠道。资料库中多家品牌都提示只通过官网购买，价格以结算页为准。</p></div>
+      <div class="card"><h3>仿冒官网与倒卖订阅</h3><p>网盘分发的客户端、二手订阅链接都不是官方渠道，既无售后也有账号被共享导致拥挤的风险。</p></div>
+      <div class="card"><h3>把单次测速当保证</h3><p>一张截图不能说明长期表现。宣传中的「晚高峰不降速」「零超时」应对照是否有对应时段的数据。</p></div>
+      <div class="card"><h3>长期订阅风险</h3><p>年付及以上周期把服务变化的风险转移给了消费者。运营时间不长的品牌尤其需要先短周期观察。</p></div>
+      <div class="card"><h3>虚假测评</h3><p>没有测试时间、工具、评分方法，或没有披露推广关系的测评，可信度有限。本站同样含推广链接，已在各页披露。</p></div>
+      <div class="card"><h3>合规提醒</h3><p>不同国家和地区对网络访问服务有不同规定。请读者了解并遵守所在地适用的法律法规及服务条款。</p></div>
+    </div>
+  </section>
+
+  <!-- 28 -->
+  <section class="section" id="articles">
+    <h2><span class="sec-no">{sec(28)}</span>{articles.length} 篇原创深度文章</h2>
+    {Object.entries(ARTICLE_GROUPS).map(([g, name]) => (
+      <>
+        <h3>{name}</h3>
+        <ul class="article-list">
+          {articles.filter((a) => a.data.group === Number(g)).map((a) => (
+            <li>
+              <h4><a href={`/articles/${a.id}/`}>{a.data.title}</a></h4>
+              <p>{a.data.summary}</p>
+              <span class="small">作者：啊南 · {a.data.pubDate.toISOString().slice(0, 10)} · <a href={`/articles/${a.id}/`}>阅读全文</a></span>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
+  </section>
+
+  <!-- 29 -->
+  <section class="section" id="faq">
+    <h2><span class="sec-no">{sec(29)}</span>好用的机场常见问题（{FAQ.length} 条）</h2>
+    {FAQ.map((f) => (
+      <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>
+    ))}
+  </section>
+
+  <!-- 30 -->
+  <section class="section" id="author">
+    <h2><span class="sec-no">{sec(30)}</span>作者啊南与编辑标准</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>关于作者</h3>
+        <p>本站由啊南编辑。作者以第三视角整理与解读资料，不以个人使用感受代替证据；页面上凡是没有实际记录支持的内容，都会写明「依据品牌资料」。</p>
+        <p><a href="/author/anan/">作者页</a> · <a href="/about/">关于本站</a></p>
+      </div>
+      <div class="card">
+        <h3>编辑标准</h3>
+        <p>资料来源分级标注；测速记录注明来源与局限；证据不足不评分；推广关系公开披露；发现错误公开更正。</p>
+        <p><a href="/methodology/">评价方法</a> · <a href="/disclosure/">推广披露</a> · <a href="/corrections/">纠错</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

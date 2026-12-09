@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title="联系与反馈｜向好用的机场提交纠错、使用记录与合作说明" description="好用的机场联系与反馈：说明如何提交品牌资料纠错、读者使用记录和其他反馈，提交时需要包含哪些信息，以及本站不提供哪些服务（账号、订阅、售后代办）。" path="/contact/" crumbs={[{ name: '联系与反馈', href: '/contact/' }]}>
+  <h1>联系与反馈</h1>
+  <div class="prose">
+    <h2>联系方式</h2>
+    {SITE.contactEmail ? (
+      <p>电子邮件：<a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+    ) : (
+      <p class="note warn">本站的公开联系邮箱尚未公布，将在确定后更新到本页。在此之前，本页先说明反馈时需要准备的内容。</p>
+    )}
+    <h2>可以反馈什么</h2>
+    <ul>
+      <li><strong>资料纠错：</strong>价格、流量、节点、条款等与实际不符。请按<a href="/corrections/">纠错页面</a>的四项要求准备材料。</li>
+      <li><strong>使用记录：</strong>包含时间、地区或运营商、设备、操作与结果的实际使用记录。</li>
+      <li><strong>内容建议：</strong>希望本站研究的问题或补充的品牌资料。</li>
+      <li><strong>品牌方更正：</strong>需提供可核对的依据，仅限事实更正。</li>
+    </ul>
+    <h2>本站不提供的服务</h2>
+    <ul>
+      <li>不出售或分发任何机场账号、套餐、订阅链接或客户端。</li>
+      <li>不代办购买、退款或售后，这些请直接联系对应服务商的官方客服。</li>
+      <li>不提供一对一的「哪家最好」推荐；可使用<a href="/tools/">决策工具</a>按自己的条件筛选。</li>
+    </ul>
+    <h2>提交时请注意</h2>
+    <p>请遮盖截图中的账号、邮箱、订阅地址和支付信息。本站对反馈信息的处理方式见<a href="/privacy/">隐私政策</a>。</p>
+  </div>
+</Base>

@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import { BRANDS, yuan } from '../data/site';
+---
+<Base title="新手好用的机场｜第一次购买前要确认的条件与步骤" description="新手好用的机场怎么选？本页从安装登录、设备支持、试用与退款、最小套餐四个方面整理 20 家品牌的资料条件，给出第一次购买的步骤，不依赖名气和排行。" path="/beginner-friendly/" crumbs={[{ name: '新手好用的机场', href: '/beginner-friendly/' }]}>
+  <h1>新手好用的机场</h1>
+  <p class="lede">对新手而言，好用的第一标准不是快，而是「不需要研究就能用上」。</p>
+  <section class="section prose">
+    <h2>新手最容易卡住的三个环节</h2>
+    <p><strong>安装。</strong>客户端从哪里下载、iOS 怎么获取，是最常见的第一道门槛。资料库中的品牌普遍提示「只从官网用户中心下载」，iOS 往往需要联系客服获取指定应用。</p>
+    <p><strong>登录与连接。</strong>以官方客户端账号登录的方式最省事；需要自行导入订阅链接的方式对新手不友好，而且多数品牌的订阅链接需要找客服索取。</p>
+    <p><strong>出问题时找谁。</strong>连接失败、设备不兼容都需要客服。客服渠道是工单还是在线客服、回复时限多久，购买前就应该知道。</p>
+    <p>本站没有实际的客户端操作记录，下表只整理资料中的条件，不代表对操作体验的评价。</p>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>品牌</th><th>使用方式</th><th>支持系统</th><th class="num">最低月付</th><th>试用</th><th>客服渠道</th></tr></thead>
+      <tbody>
+        {BRANDS.map((b) => (
+          <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.usage ?? '资料未注明'}</td><td>{b.systems ?? '资料未注明'}</td><td class="num">{b.entry ? yuan(b.entry.month) : '—'}</td><td>{b.trial ?? '资料未注明'}</td><td>{b.supportChannels ?? '资料未注明'}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <section class="section prose">
+    <h2>第一次购买的六个步骤</h2>
+    <ol>
+      <li>列出自己的设备和系统，确认都在品牌的支持列表里。</li>
+      <li>确认官网域名，不通过第三方转售、网盘或二手渠道购买。</li>
+      <li>选择月付或最小的周期套餐；年付小包虽然便宜，但需要一次付清一年。</li>
+      <li>在结算页确认实付金额，优惠码是否生效以页面显示为准。</li>
+      <li>下载官方客户端并登录，逐台设备测试能否连接。</li>
+      <li>在自己最常用的时段使用一到两周，再决定是否续费或升级。</li>
+    </ol>
+    <h2>新手常见误区</h2>
+    <ul>
+      <li>把节点数量当作好用程度：你日常只会用到两三个地区的节点。</li>
+      <li>一上来就买最大流量：周期流量不结转，用不完就是浪费。</li>
+      <li>看到一张测速图就下单：先看测试时段是不是你使用的时段。</li>
+    </ul>
+    <p>请了解并遵守所在地适用的法律法规及服务条款。更多工具见<a href="/tools/">购买前检查清单</a>。</p>
+  </section>
+  <Related slugs={['beginner-choosing-by-client', 'why-simplicity-matters', 'pre-purchase-checklist']} />
+</Base>

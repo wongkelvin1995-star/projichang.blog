@@ -1,0 +1,51 @@
+---
+import { AUI, LEVEL_LABEL } from '../data/site';
+interface Props { slug: string; name: string; fitFor?: string[]; notFor?: string[]; cons?: string[] }
+const { slug, name, fitFor = [], notFor = [], cons = [] } = Astro.props;
+const a = AUI.brands[slug];
+const dims = AUI.dimensions as { key: string; name: string; weight: number }[];
+---
+<section class="aui-panel" aria-labelledby="aui-h">
+  <h2 id="aui-h">{name}｜机场好用指数（AUI）研究面板</h2>
+  {a.state === 'scored' ? (
+    <p class="aui-state" style="color:var(--color-brand)">综合好用指数：{a.total} / 100</p>
+  ) : a.scoredDims > 0 ? (
+    <p class="aui-state">综合参考分：{a.refTotal} / 100（其中 {a.scoredDims} / {dims.length} 个维度为实测评分）</p>
+  ) : (
+    <p class="aui-state">综合参考分：{a.refTotal} / 100（按资料与单次样本计算，尚无实测综合分）</p>
+  )}
+  <p class="small">评分方法版本 v{AUI.version} · 评价日期 {AUI.evaluatedAt} · 六个维度中有 {a.covered} 个具备第一手样本。有达标实测证据的维度用实测评分，其余维度为按公开规则计算的资料参考分；参考分反映资料条件，不是长期使用结论。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>维度</th><th class="num">权重</th><th>{a.state === 'scored' ? '得分' : '得分'}</th><th>计分依据</th><th>仍需补充</th></tr></thead>
+      <tbody>
+        {dims.map((d) => {
+          const c = a.coverage[d.key];
+          return (
+            <tr>
+              <td>{d.name}</td>
+              <td class="num">{Math.round(d.weight * 100)}%</td>
+              <td>
+                {a.scores[d.key] != null ? (
+                  <><span class="bar"><i style={`width:${a.scores[d.key]}%`}></i></span> {a.scores[d.key]}</>
+                ) : (
+                  <><span class={`cov cov-${c.level}`} title={LEVEL_LABEL[c.level]}></span>{a.ref[d.key].score}<span class="small">（参考分）</span></>
+                )}
+              </td>
+              <td>{a.scores[d.key] != null ? (c.have.length ? c.have.join('；') : '实测记录') : a.ref[d.key].basis}</td>
+              <td>{c.need.join('；')}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+  {(fitFor.length > 0 || notFor.length > 0) && (
+    <div class="grid2">
+      <div><h3 style="margin-top:0;font-size:16px">从资料条件看较适合</h3><ul>{fitFor.map((x) => <li>{x}</li>)}</ul></div>
+      <div><h3 style="margin-top:0;font-size:16px">可能不太适合</h3><ul>{notFor.map((x) => <li>{x}</li>)}</ul></div>
+    </div>
+  )}
+  {cons.length > 0 && (<><h3 style="font-size:16px">已知不足与使用条件</h3><ul>{cons.map((x) => <li>{x}</li>)}</ul></>)}
+  <p class="small" style="margin:0">测试局限：现有记录多为单一时段样本或服务商自述，本站未独立复核。<a href="/methodology/">查看完整评价方法</a> · <a href="/usability-index/">全部品牌的参考分排序</a></p>
+</section>

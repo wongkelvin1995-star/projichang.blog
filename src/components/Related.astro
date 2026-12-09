@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+interface Props { slugs: string[]; title?: string }
+const { slugs, title = '延伸阅读' } = Astro.props;
+const all = await getCollection('articles');
+const items = slugs.map((s) => all.find((a) => a.id === s)).filter(Boolean) as typeof all;
+---
+<section class="section">
+  <h2>{title}</h2>
+  <ul class="article-list">
+    {items.map((a) => (
+      <li><h3><a href={`/articles/${a.id}/`}>{a.data.title}</a></h3><p>{a.data.summary}</p></li>
+    ))}
+  </ul>
+</section>

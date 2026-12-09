@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import { BRANDS, yuan } from '../data/site';
+const rows = BRANDS.map((b) => {
+  const e = b.plans.find((p) => p.name === b.entry?.name);
+  const y = e?.prices.year, m = e?.prices.month;
+  return { b, m, y, disc: y && m ? y / (m * 12) : null, save: y && m ? m * 12 - y : null };
+});
+---
+<Base title="适合长期使用的机场｜长期订阅条件、年付折扣与风险对照" description="适合长期使用的机场如何判断？本页对照 20 家品牌入门套餐的月付与年付价格、年付折扣、退款表述，说明长期订阅需要哪些证据，以及为什么目前不认定任何品牌适合长期使用。" path="/long-term-use/" crumbs={[{ name: '适合长期使用的机场', href: '/long-term-use/' }]}>
+  <h1>适合长期使用的机场</h1>
+  <p class="lede">长期使用的判断需要长期的证据。本页先说明证据缺口，再给出可以核对的长期订阅条件。</p>
+  <section class="section prose">
+    <h2>目前的结论</h2>
+    <p>本站现阶段<strong>不认定任何一家品牌「适合长期使用」</strong>。原因很直接：这个结论至少需要数周的多时段连接记录、价格与规则的变动历史、以及实际的售后处理记录，而资料库中的品牌目前都只有单次或零次测试样本。资料中还有多家品牌注明成立于 2026 年，可供观察的运营时间本身有限。</p>
+    <h2>长期使用要看的四件事</h2>
+    <ol>
+      <li><strong>表现是否持续：</strong>在你常用的时段，连续几周是否都能正常连接。</li>
+      <li><strong>规则是否稳定：</strong>套餐价格、流量、倍率是否频繁调整，调整时如何通知老用户。</li>
+      <li><strong>退出是否可行：</strong>长周期套餐中途不用了，剩余时长如何处理。</li>
+      <li><strong>支持是否可及：</strong>遇到问题时客服渠道是否真的能联系上。</li>
+    </ol>
+    <h2>入门套餐：月付与年付对照</h2>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>品牌</th><th>入门套餐</th><th class="num">月付</th><th class="num">月付 ×12</th><th class="num">年付</th><th class="num">年付相当于</th><th class="num">全年差额</th><th>退款（资料原文）</th></tr></thead>
+      <tbody>
+        {rows.map(({ b, m, y, disc, save }) => (
+          <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.entry?.name ?? '—'}</td><td class="num">{yuan(m)}</td><td class="num">{m ? yuan(Math.round(m * 12 * 100) / 100) : '—'}</td><td class="num">{y ? yuan(y) : '资料无年付价'}</td><td class="num">{disc ? `${(disc * 10).toFixed(1)} 折` : '—'}</td><td class="num">{save != null ? yuan(Math.round(save * 100) / 100) : '—'}</td><td>{b.refund ?? '资料未注明'}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="small">折扣与差额为本站按资料价格演算，未计入优惠码。年付省下的金额，是用「提前支付十二个月」换来的。</p>
+  <section class="section prose">
+    <h2>怎样降低长期订阅的风险</h2>
+    <p>从上表可以看到，入门档年付相比逐月付款，全年差额多在几十元的量级。是否值得为这个差额承担一年的不确定性，取决于你对这项服务已经观察了多久。比较稳妥的顺序是：月付一到两个周期，在自己常用的时段确认没有问题；向客服取得退款条件的书面答复；再从季付或半年付过渡到年付。两年付、三年付的折扣更大，但资料中多家品牌并未给出具体价格，也没有对应的退款细则。</p>
+    <p>可以用<a href="/tools/">长期使用成本计算器</a>代入具体套餐，比较不同付款方式在 3 个月、半年和一年的累计支出。</p>
+  </section>
+  <Related slugs={['long-term-use-criteria', 'annual-plan-or-not', 'renewal-decision', 'service-changes-to-watch']} />
+</Base>

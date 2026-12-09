@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import { BRANDS, AUI, STATS, hasOwnerTest } from '../data/site';
+const ranked = BRANDS.slice().sort((x, y) => AUI.brands[y.slug].refTotal - AUI.brands[x.slug].refTotal || x.order - y.order);
+const dims = AUI.dimensions as { key: string; name: string; weight: number }[];
+---
+<Base title="机场好用指数（AUI）｜20 家机场六维参考分排序与筛选" description="机场好用指数 AUI 是本站的编辑研究指标，由稳定性、速度、易用性、套餐、节点、售后六个维度加权构成。本页公布 20 家品牌的六维参考分与综合参考分，可排序筛选，并标明每项分数的证据等级。" path="/usability-index/" crumbs={[{ name: '机场好用指数', href: '/usability-index/' }]}>
+  <h1>机场好用指数（AUI）</h1>
+  <p class="lede">Airport Usability Index：用同一套公开规则衡量一家机场「好不好用」。满分 100，由六个维度加权得出。</p>
+  <p class="byline"><span>方法版本：v{AUI.version}</span><span>评价日期：{AUI.evaluatedAt}</span><span>参考分：{STATS.brands} 家</span><span>实测综合分：{STATS.auiScored} / {STATS.brands} 家</span></p>
+
+  <section class="section">
+    <h2>参考分排序：按综合参考分从高到低</h2>
+    <p>为了让读者现在就能比较和筛选，本页给每家品牌算了一个<strong>资料参考分</strong>：某个维度有达标的实测证据时用实测评分，没有时按品牌资料和已有的单次样本，用<a href="/methodology/#ref">公开的规则</a>计分。目前 {STATS.brands} 家品牌的 {STATS.brands * dims.length} 个维度分中，实测评分 {STATS.auiDimScored} 项，其余都是参考分。</p>
+    <p class="note warn"><strong>读这张表之前请注意：</strong>参考分主要反映「资料上写了什么」，不是长期使用的实测结论。没有任何连接或测速样本的维度只有基础分，所以有站长样本的品牌分数会更高，这不等于没有样本的品牌更差。每格前面的小方块标明了证据等级，把鼠标停在分数上可以看到计分依据，各品牌页的研究面板里也逐项列出了依据。全部 {STATS.brands} 家品牌都带推广链接，分数由脚本按同一套规则计算，不因推广关系调整，见<a href="/disclosure/">披露</a>。</p>
+    <div class="score-tools" data-score-tools>
+      <label>排序 <select data-sort>
+        <option value="total">综合参考分</option>
+        {dims.map((d) => <option value={d.key}>{d.name}</option>)}
+        <option value="order">资料库收录顺序</option>
+      </select></label>
+      <label>综合分不低于 <select data-min><option value="0">不限</option><option value="72">72</option><option value="75">75</option><option value="78">78</option><option value="80">80</option></select></label>
+      <label><input type="checkbox" data-owner /> 只看有站长样本的品牌</label>
+      <span class="small" data-count aria-live="polite"></span>
+    </div>
+    <div class="table-wrap">
+      <table class="score-table">
+        <thead><tr><th>品牌</th>{dims.map((d) => <th>{d.name.replace('网络连接', '').replace('连接', '').replace('客户端', '').replace('套餐价格与', '').replace('及售后服务', '售后').replace('质量与覆盖', '')}<br /><span class="small">{Math.round(d.weight * 100)}%</span></th>)}<th>综合参考分</th><th>官网（推广链接）</th></tr></thead>
+        <tbody>
+          {ranked.map((b) => {
+            const a = AUI.brands[b.slug];
+            return (
+              <tr data-order={b.order} data-total={a.refTotal} data-owner={hasOwnerTest(b) ? '1' : '0'} {...Object.fromEntries(dims.map((d) => [`data-${d.key}`, a.shown[d.key]]))}>
+                <td><a href={`/brands/${b.slug}/`}>{b.name}</a></td>
+                {dims.map((d) => <td title={a.scores[d.key] != null ? '实测评分' : a.ref[d.key].basis}><span class={`cov cov-${a.coverage[d.key].level}`}></span><strong class={a.scores[d.key] != null ? 'dim-score' : 'ref-score'}>{a.shown[d.key]}</strong></td>)}
+                <td><strong class="total-score">{a.state === 'scored' ? a.total : a.refTotal}</strong><br /><span class="small">{a.state === 'scored' ? '实测综合分' : a.covered > 0 ? `含 ${a.covered} 维站长样本` : '仅资料'}</span></td>
+                <td>{b.promoUrl ? <a class="btn btn-sm" href={b.promoUrl} rel="sponsored nofollow noopener" target="_blank">前往官网</a> : <span class="small">暂无链接</span>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="small"><span class="cov cov-none"></span>暂无证据（基础分）　<span class="cov cov-vendor"></span>仅资料 / 服务商自述　<span class="cov cov-partial"></span>含站长单次样本　<span class="cov cov-complete"></span>实测评分。同分时按资料库收录顺序排列。</p>
+    <script is:inline>
+      document.querySelectorAll('[data-score-tools]').forEach((box) => {
+        const tbody = box.parentElement.querySelector('.score-table tbody');
+        const rows = [...tbody.rows];
+        const sort = box.querySelector('[data-sort]'), min = box.querySelector('[data-min]'), owner = box.querySelector('[data-owner]'), count = box.querySelector('[data-count]');
+        const apply = () => {
+          const k = sort.value;
+          rows.sort((x, y) => k === 'order' ? x.dataset.order - y.dataset.order : (y.dataset[k] - x.dataset[k]) || (x.dataset.order - y.dataset.order));
+          let n = 0;
+          rows.forEach((r) => {
+            const show = Number(r.dataset.total) >= Number(min.value) && (!owner.checked || r.dataset.owner === '1');
+            r.hidden = !show; if (show) n++;
+            tbody.appendChild(r);
+          });
+          count.textContent = `显示 ${n} / ${rows.length} 家`;
+        };
+        [sort, min, owner].forEach((el) => el.addEventListener('change', apply));
+        apply();
+      });
+    </script>
+  </section>
+
+  <section class="section">
+    <h2>实测评分进度：暂无实测综合分</h2>
+    <p>实测评分的规则没有变：某个维度的证据达到最低要求，就用实测评分替换该维度的参考分；六个维度<strong>全部</strong>有实测评分，才生成实测综合分。目前已有实测评分的维度共 {STATS.auiDimScored} 项，已生成实测综合分 {STATS.auiScored} 家。</p>
+    <p>缺失的维度不会被记为零分。上表中的参考分会随证据补充逐项被实测评分取代，每次更新记录在<a href="/corrections/">更新与纠错记录</a>中。</p>
+  </section>
+  <section class="section">
+    <h2>六个维度与权重</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th class="num">权重</th><th>权重示意</th><th>为什么是这个权重</th></tr></thead>
+        <tbody>
+          {dims.map((d) => (
+            <tr><td>{d.name}</td><td class="num">{Math.round(d.weight * 100)}%</td><td><span class="bar"><i style={`width:${d.weight * 400}%`}></i></span></td>
+              <td>{({ stability: '决定服务能否每天正常使用，是其余体验的前提', speed: '决定视频、下载、会议等用途是否够用', usability: '决定普通用户是否无需学习就能使用', pricing: '决定长期成本是否与需求匹配', nodes: '决定常用地区是否有足够可用的节点', support: '决定出现问题时能否得到处理' } as any)[d.key]}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>计算公式：AUI = 稳定性 × 0.25 + 速度 × 0.20 + 易用性 × 0.20 + 套餐 × 0.15 + 节点 × 0.10 + 售后 × 0.10。每个维度的 0–100 分评分规则与证据要求见<a href="/methodology/">评价方法</a>。</p>
+  </section>
+
+  <section class="section">
+    <h2>评分等级</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>分数</th><th>等级说明</th></tr></thead>
+        <tbody>
+          <tr><td>90–100</td><td>综合使用体验优秀</td></tr><tr><td>80–89</td><td>综合使用体验良好</td></tr><tr><td>70–79</td><td>具备一定使用价值</td></tr>
+          <tr><td>60–69</td><td>需要关注具体限制</td></tr><tr><td>低于 60</td><td>按实际证据说明不足</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">AUI 是本站自定义的编辑研究指标，不是 Bing 或任何平台的官方评分，不是消费者评分的汇总，也不代表所有用户的实际体验。评分版本、评价时间与证据来源会随每次更新记录在<a href="/corrections/">更新与纠错记录</a>中。</p>
+  </section>
+  <Related slugs={['airport-usability-index-explained', 'what-makes-airport-usable', 'why-user-reviews-differ']} />
+</Base>

@@ -1,0 +1,196 @@
+---
+import '../styles/global.css';
+import { SITE, NAV, TOPICS, BRANDS } from '../data/site';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  crumbs?: { name: string; href: string }[];
+  jsonld?: Record<string, unknown>[];
+  noindex?: boolean;
+  ogType?: string;
+  ogImage?: string;
+}
+const { title, description, path, crumbs = [], jsonld = [], noindex = false, ogType = 'website', ogImage = '/og-default.png' } = Astro.props;
+const canonical = SITE.url + path;
+const latest = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order).slice(0, 6);
+const allCrumbs = path === '/' ? [] : [{ name: '首页', href: '/' }, ...crumbs];
+const ld: Record<string, unknown>[] = [...jsonld];
+if (allCrumbs.length > 1) {
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: allCrumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: SITE.url + c.href })),
+  });
+}
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {SITE.bingVerification && <meta name="msvalidate.01" content={SITE.bingVerification} />}
+    <meta name="author" content={SITE.author} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content={SITE.url + ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#234B38" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="site-head">
+      <div class="wrap masthead">
+        <a class="site-title" href="/">
+          {SITE.name}
+          <span class="site-sub">机场推荐 · 好机场研究 · 网络体验 · 消费者指南</span>
+        </a>
+        <form class="head-search" action="/search/" method="get" role="search">
+          <input type="search" name="q" placeholder="搜索品牌、文章…" aria-label="站内搜索" />
+          <button type="submit">搜索</button>
+        </form>
+      </div>
+      <nav class="main-nav" aria-label="主导航">
+        <div class="wrap">
+          <ul>
+            {NAV.map((n) => <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+          </ul>
+        </div>
+      </nav>
+    </header>
+
+    <div class="wrap layout">
+      <main id="main" class="content" data-pagefind-body>
+        {allCrumbs.length > 1 && (
+          <nav class="crumbs" aria-label="面包屑" data-pagefind-ignore>
+            {allCrumbs.map((c, i) => (i < allCrumbs.length - 1 ? <><a href={c.href}>{c.name}</a> › </> : <span>{c.name}</span>))}
+          </nav>
+        )}
+        <slot />
+      </main>
+
+      <aside class="sidebar" aria-label="侧边栏">
+        <section class="widget">
+          <h2>博客搜索</h2>
+          <div class="widget-body">
+            <form class="head-search" action="/search/" method="get" role="search">
+              <input type="search" name="q" placeholder="输入关键词" aria-label="侧边栏站内搜索" style="flex:1;width:auto" />
+              <button type="submit">搜索</button>
+            </form>
+          </div>
+        </section>
+        <section class="widget">
+          <h2>好用的机场研究入口</h2>
+          <div class="widget-body">
+            <ul>
+              <li><a href="/usability-index/">机场好用指数（AUI）</a></li>
+              <li><a href="/methodology/">好用指数评价方法</a></li>
+              {TOPICS.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
+              <li><a href="/pricing/">机场套餐价格与使用成本</a></li>
+              <li><a href="/speedtest/">机场真实测速研究</a></li>
+              <li><a href="/tools/">消费者决策工具</a></li>
+            </ul>
+          </div>
+        </section>
+        <section class="widget">
+          <h2>品牌资料索引</h2>
+          <div class="widget-body">
+            <ul class="brand-index">
+              {BRANDS.map((b) => <li><a href={`/brands/${b.slug}/`}>{b.name}</a></li>)}
+            </ul>
+            <p class="small" style="margin:8px 0 0">按资料库收录顺序排列，不代表测试排名。</p>
+          </div>
+        </section>
+        <section class="widget">
+          <h2>最新研究文章</h2>
+          <div class="widget-body">
+            <ul>
+              {latest.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}
+              <li><a href="/articles/">查看全部文章 →</a></li>
+            </ul>
+          </div>
+        </section>
+        <section class="widget">
+          <h2>机场好用指数说明</h2>
+          <div class="widget-body">
+            <p>AUI 是本站的编辑研究指标，由稳定性 25%、速度 20%、易用性 20%、套餐 15%、节点 10%、售后 10% 六个维度构成。</p>
+            <p>没有实测证据的维度显示按资料计算的参考分，并标明证据等级。AUI 不是 Bing 或任何平台的官方评分。</p>
+            <p><a href="/methodology/">阅读完整评价方法 →</a></p>
+          </div>
+        </section>
+        <section class="widget">
+          <h2>作者介绍</h2>
+          <div class="widget-body">
+            <p><strong>啊南</strong>，本站编辑。以第三视角整理品牌资料、解读测速记录、研究套餐条件。</p>
+            <p><a href="/author/anan/">作者页</a> · <a href="/about/">关于本站</a></p>
+          </div>
+        </section>
+        <section class="widget">
+          <h2>资料核查与纠错</h2>
+          <div class="widget-body">
+            <p>品牌资料为用户提供资料，核查日期 {SITE.dataDate}，价格与条款以服务商结算页为准。</p>
+            <p><a href="/corrections/">提交纠错</a> · <a href="/disclosure/">推广关系披露</a></p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <h2>{SITE.name}</h2>
+            <p>由啊南编辑的中文机场使用体验研究与消费者选购博客。本站不是任何机场品牌的官方平台；部分品牌链接为推广链接，详见推广关系披露。请读者了解并遵守所在地适用的法律法规及相关服务条款。</p>
+          </div>
+          <div>
+            <h2>研究</h2>
+            <ul>
+              <li><a href="/brands/">品牌资料库</a></li>
+              <li><a href="/usability-index/">机场好用指数</a></li>
+              <li><a href="/speedtest/">测速研究</a></li>
+              <li><a href="/pricing/">套餐价格</a></li>
+              <li><a href="/compare/">品牌对比</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>内容</h2>
+            <ul>
+              <li><a href="/guides/">选购指南</a></li>
+              <li><a href="/knowledge/">使用知识</a></li>
+              <li><a href="/articles/">原创文章</a></li>
+              <li><a href="/tools/">决策工具</a></li>
+              <li><a href="/faq/">常见问题</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>本站</h2>
+            <ul>
+              <li><a href="/about/">关于本站</a></li>
+              <li><a href="/author/anan/">作者啊南</a></li>
+              <li><a href="/methodology/">评价方法</a></li>
+              <li><a href="/disclosure/">推广披露</a></li>
+              <li><a href="/corrections/">资料纠错</a></li>
+              <li><a href="/privacy/">隐私政策</a></li>
+              <li><a href="/contact/">联系与反馈</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="foot-base">© 2026 {SITE.name} · projichang.blog · 资料核查日期 {SITE.dataDate} · AUI 为本站自定义编辑指标，不代表所有用户的实际体验。</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Tools from '../components/Tools.astro';
+import { STATS, SITE } from '../data/site';
+---
+<Base title="消费者决策工具｜机场需求筛选器、品牌比较器与成本计算器" description="好用的机场消费者决策工具：需求筛选器、品牌体验比较器、长期使用成本计算器、套餐每 GB 成本计算器与购买前检查清单，全部基于本站品牌资料库的真实套餐数据，在浏览器本地运行。" path="/tools/" crumbs={[{ name: '消费者决策工具', href: '/tools/' }]}>
+  <h1>消费者决策工具</h1>
+  <p class="lede">五个在浏览器本地运行的小工具，数据来自本站资料库的 {STATS.brands} 家品牌、{STATS.plans} 个套餐条目。</p>
+  <p class="note">工具只做条件匹配与算术，不生成「推荐指数」或「适配分数」。价格为用户提供资料（{SITE.dataDate}），未计入优惠码，实付以服务商结算页为准。输入内容不会上传。</p>
+  <nav class="toc" aria-label="工具目录"><strong>工具目录</strong>
+    <ol><li><a href="#tool-filter">需求筛选器</a></li><li><a href="#tool-compare">品牌体验比较器</a></li><li><a href="#tool-cost">长期使用成本计算器</a></li><li><a href="#tool-pergb">每 GB 成本计算器</a></li><li><a href="#tool-checklist">购买前检查清单</a></li></ol>
+  </nav>
+  <Tools />
+  <section class="section prose">
+    <h2>工具的使用说明与局限</h2>
+    <ul>
+      <li>筛选器只包含周期套餐；年付小包与不限时流量包请在<a href="/value/">性价比专题</a>查看。</li>
+      <li>「资料标注支持」的筛选条件依据的是资料文字，不代表本站验证过。</li>
+      <li>成本计算器把长周期按整期计算：例如计算 3 个月支出时，年付仍需支付全年费用，表格中会注明。</li>
+      <li>每 GB 成本假设流量全部用完；实际成本取决于你的用量。</li>
+    </ul>
+  </section>
+</Base>

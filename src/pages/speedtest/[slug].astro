@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { SITE, brandBySlug } from '../../data/site';
+import images from '../../data/speedtest-images.json';
+
+export async function getStaticPaths() {
+  return (await getCollection('speedtests')).map((s) => ({ params: { slug: s.id }, props: { s } }));
+}
+const { s } = Astro.props;
+const d = s.data;
+const b = brandBySlug(d.brand)!;
+const img = (images as any)[d.brand];
+const { Content } = await render(s);
+const rate = ((d.nodesResponded / d.nodesTotal) * 100).toFixed(1);
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description,
+  author: { '@type': 'Person', name: SITE.author, url: SITE.url + '/author/anan/' }, datePublished: SITE.dataDate, dateModified: SITE.dataDate,
+  image: SITE.url + img.file, inLanguage: 'zh-CN', mainEntityOfPage: `${SITE.url}/speedtest/${s.id}/`,
+}];
+---
+<Base title={`${d.title}｜好用的机场`} description={d.description} path={`/speedtest/${s.id}/`} crumbs={[{ name: '测速研究', href: '/speedtest/' }, { name: `${b.name}测速档案`, href: `/speedtest/${s.id}/` }]} jsonld={jsonld} ogType="article" ogImage={img.small}>
+  <article>
+    <h1>{d.title}</h1>
+    <p class="byline"><span>解说：<a href="/author/anan/">啊南</a></span><span>测试日期：{d.testDate}</span><span>时段：{d.timeWindow}（北京时间）</span><span>来源：{d.source}</span></p>
+    <p class="note warn">这是历史测试记录，不是实时监测。图片为站长提供的整理图，本站未独立复核；图中的宣传性文字不代表本站结论。</p>
+
+    <figure class="speedfig">
+      <img src={img.small} srcset={`${img.small} 800w, ${img.file} ${img.width}w`} sizes="(max-width: 900px) 100vw, 860px" width={img.width} height={img.height} alt={d.imageAlt} loading="eager" id="speedimg" />
+      <figcaption>{d.caption} <button class="btn btn-ghost" type="button" id="zoom" style="padding:2px 10px;margin-left:6px">放大查看原图</button></figcaption>
+    </figure>
+    <dialog class="lightbox" id="lb" aria-label="测速图放大查看">
+      <form method="dialog"><button class="btn">关闭</button></form>
+      <img src={img.file} alt={d.imageAlt} loading="lazy" width={img.width} height={img.height} />
+    </dialog>
+    <script is:inline>
+      (function () { var lb = document.getElementById('lb'); function open() { lb.showModal(); } document.getElementById('zoom').addEventListener('click', open); document.getElementById('speedimg').addEventListener('click', open); lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); }); })();
+    </script>
+
+    <h2>测试条件与数据摘要</h2>
+    <dl class="facts">
+      <dt>品牌</dt><dd><a href={`/brands/${b.slug}/`}>{b.name}</a></dd>
+      <dt>测试日期及时间</dt><dd>{d.testDate}，{d.timeWindow}（{d.period}）</dd>
+      <dt>测试地点</dt><dd>{d.location}</dd>
+      <dt>网络运营商</dt><dd>{d.isp}</dd>
+      <dt>测试设备</dt><dd>{d.device}</dd>
+      <dt>测试软件</dt><dd>{d.software}</dd>
+      <dt>样本</dt><dd>统计 {d.nodesTotal} 个节点，响应 {d.nodesResponded} 个，超时 {d.nodesTimeout} 个（响应率 {rate}%）</dd>
+      <dt>延迟</dt><dd>平均 {d.avgMs} ms，最低 {d.minMs} ms，最高 {d.maxMs} ms</dd>
+      <dt>下载 / 上传</dt><dd>{d.download} / {d.upload}</dd>
+      <dt>抖动 / 丢包率</dt><dd>{d.jitter} / {d.loss}</dd>
+      <dt>图片来源</dt><dd>{d.source}</dd>
+    </dl>
+
+    <h3>各地区节点延迟</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>地区</th><th class="num">节点</th><th class="num">响应</th><th class="num">超时</th><th class="num">平均</th><th class="num">最低</th><th class="num">最高</th><th>平均延迟（0–120 ms）</th></tr></thead>
+        <tbody>
+          {d.regions.map((r) => (
+            <tr>
+              <td>{r.name}</td><td class="num">{r.nodes}</td><td class="num">{r.responded}</td><td class="num">{r.timeout}</td>
+              <td class="num">{r.avg != null ? `${r.avg} ms` : '—'}</td><td class="num">{r.min != null ? `${r.min} ms` : '—'}</td><td class="num">{r.max != null ? `${r.max} ms` : '—'}</td>
+              <td>{r.avg != null ? <span class="bar"><i style={`width:${Math.min(100, (r.avg / 120) * 100)}%`}></i></span> : <span class="small">无均值</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {d.timeouts.length > 0 && <p><strong>超时节点：</strong>{d.timeouts.join('、')}</p>}
+    {d.notable.length > 0 && <p><strong>图中值得注意的读数：</strong>{d.notable.join('；')}</p>}
+    {d.auxiliary.length > 0 && <p class="small">辅助策略（不计入节点统计）：{d.auxiliary.map((a) => `${a.name} ${a.ms} ms`).join('｜')}</p>}
+
+    <div class="prose"><Content /></div>
+
+    <h2>测试局限</h2>
+    <ul>{d.limits.map((l) => <li>{l}</li>)}</ul>
+    <p class="small"><a href={`/brands/${b.slug}/`}>{b.name}品牌研究</a> · <a href="/speedtest/">全部测速档案</a> · <a href="/methodology/">评价方法</a></p>
+  </article>
+</Base>

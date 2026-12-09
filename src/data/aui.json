@@ -1,0 +1,2175 @@
+{
+ "version": "1.2",
+ "evaluatedAt": "2026-12-08",
+ "dimensions": [
+  {
+   "key": "stability",
+   "name": "网络连接稳定性",
+   "weight": 0.25
+  },
+  {
+   "key": "speed",
+   "name": "连接速度与延迟",
+   "weight": 0.2
+  },
+  {
+   "key": "usability",
+   "name": "客户端易用性",
+   "weight": 0.2
+  },
+  {
+   "key": "pricing",
+   "name": "套餐价格与性价比",
+   "weight": 0.15
+  },
+  {
+   "key": "nodes",
+   "name": "节点质量与覆盖",
+   "weight": 0.1
+  },
+  {
+   "key": "support",
+   "name": "客服及售后服务",
+   "weight": 0.1
+  }
+ ],
+ "brands": {
+  "lingdongyun": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 80,
+     "basis": "单时段节点响应率 100%（单次样本，封顶 80）"
+    },
+    "speed": {
+     "score": 71,
+     "basis": "站长测速下载中位数 13.2 Mbps，延迟 41.8 ms（4 个读数，封顶 85）"
+    },
+    "usability": {
+     "score": 85,
+     "basis": "资料：4 个主流平台，官方客户端登录，iOS 需第三方客户端，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 86,
+     "basis": "资料价格：入门每 GB ¥0.200，6 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 79,
+     "basis": "资料：60 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 81,
+     "basis": "资料：在线客服、工单、Telegram，退款有明确说明（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 80,
+    "speed": 71,
+    "usability": 85,
+    "pricing": 86,
+    "nodes": 79,
+    "support": 81
+   },
+   "refTotal": 80.1,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "partial",
+     "have": [
+      "站长提供的单一时段节点延迟图 1 份"
+     ],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "partial",
+     "have": [
+      "站长实测记录 2 份（含下载 / 上传 / 延迟）",
+      "节点延迟图"
+     ],
+     "need": [
+      "同一环境下至少 3 份含晚高峰的速度样本",
+      "丢包率"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "partial",
+     "have": [
+      "资料标注的节点地区与数量",
+      "单一时段的节点响应情况"
+     ],
+     "need": [
+      "多时段节点可用性复测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 3
+  },
+  "twilight": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 80,
+     "basis": "单时段节点响应率 100%（单次样本，封顶 80）"
+    },
+    "speed": {
+     "score": 75,
+     "basis": "仅节点延迟图，平均 71.8 ms，无下载数据（封顶 75）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 90,
+     "basis": "资料价格：入门每 GB ¥0.167，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 79,
+     "basis": "资料：60 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 75,
+     "basis": "资料：工单，标注全天服务，退款有明确说明（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 80,
+    "speed": 75,
+    "usability": 89,
+    "pricing": 90,
+    "nodes": 79,
+    "support": 75
+   },
+   "refTotal": 81.7,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "partial",
+     "have": [
+      "站长提供的单一时段节点延迟图 1 份"
+     ],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "partial",
+     "have": [
+      "节点延迟图（仅延迟，无下载 / 上传）"
+     ],
+     "need": [
+      "下载、上传、抖动、丢包样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "partial",
+     "have": [
+      "资料标注的节点地区与数量",
+      "单一时段的节点响应情况"
+     ],
+     "need": [
+      "多时段节点可用性复测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 3
+  },
+  "breezenet": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 85,
+     "basis": "资料：4 个主流平台，官方客户端登录，iOS 需第三方客户端，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 89,
+     "basis": "资料价格：入门每 GB ¥0.125，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 74,
+     "basis": "资料：53 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 75,
+     "basis": "资料：在线客服、工单，标注全天服务，退款无明确支持（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 85,
+    "pricing": 89,
+    "nodes": 74,
+    "support": 75
+   },
+   "refTotal": 72.6,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（7 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "flycat": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 62,
+     "basis": "单时段节点响应率 94.7%（单次样本，封顶 80）"
+    },
+    "speed": {
+     "score": 75,
+     "basis": "仅节点延迟图，平均 73.1 ms，无下载数据（封顶 75）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 89,
+     "basis": "资料价格：入门每 GB ¥0.167，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 87,
+     "basis": "资料：63 个节点，约 15 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 70,
+     "basis": "资料：在线客服、工单，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 62,
+    "speed": 75,
+    "usability": 89,
+    "pricing": 89,
+    "nodes": 87,
+    "support": 70
+   },
+   "refTotal": 77.4,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "partial",
+     "have": [
+      "站长提供的单一时段节点延迟图 1 份"
+     ],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "partial",
+     "have": [
+      "节点延迟图（仅延迟，无下载 / 上传）"
+     ],
+     "need": [
+      "下载、上传、抖动、丢包样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（7 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "partial",
+     "have": [
+      "资料标注的节点地区与数量",
+      "单一时段的节点响应情况"
+     ],
+     "need": [
+      "多时段节点可用性复测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 3
+  },
+  "dalaoyun": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 85,
+     "basis": "资料：4 个主流平台，官方客户端登录，iOS 需第三方客户端，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 85,
+     "basis": "资料价格：入门每 GB ¥0.167，3 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 79,
+     "basis": "资料：60 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 70,
+     "basis": "资料：在线客服、工单，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 85,
+    "pricing": 85,
+    "nodes": 79,
+    "support": 70
+   },
+   "refTotal": 72,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（7 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "flyv": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 76,
+     "basis": "单时段节点响应率 98.3%（单次样本，封顶 80）"
+    },
+    "speed": {
+     "score": 85,
+     "basis": "站长测速下载中位数 900.07 Mbps，延迟 39.6 ms（1 个读数，封顶 85）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 81,
+     "basis": "资料价格：入门每 GB ¥0.167，2 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 71,
+     "basis": "资料：60 个节点，约 5 个地区（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 58,
+     "basis": "资料：工单，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 76,
+    "speed": 85,
+    "usability": 89,
+    "pricing": 81,
+    "nodes": 71,
+    "support": 58
+   },
+   "refTotal": 78.9,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "partial",
+     "have": [
+      "站长提供的单一时段节点延迟图 1 份"
+     ],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "partial",
+     "have": [
+      "站长实测记录 1 份（含下载 / 上传 / 延迟）",
+      "节点延迟图"
+     ],
+     "need": [
+      "同一环境下至少 3 份含晚高峰的速度样本",
+      "丢包率"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "partial",
+     "have": [
+      "资料标注的节点地区与数量",
+      "单一时段的节点响应情况"
+     ],
+     "need": [
+      "多时段节点可用性复测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 3
+  },
+  "wavenet": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 60,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5（封顶 65）"
+    },
+    "speed": {
+     "score": 79,
+     "basis": "站长测速下载中位数 218.92 Mbps，延迟 112.75 ms（1 个读数，封顶 85）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 82,
+     "basis": "资料价格：入门每 GB ¥0.200，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 79,
+     "basis": "资料：60 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 74,
+     "basis": "资料：在线客服、工单、Telegram，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 60,
+    "speed": 79,
+    "usability": 89,
+    "pricing": 82,
+    "nodes": 79,
+    "support": 74
+   },
+   "refTotal": 76.2,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "partial",
+     "have": [
+      "站长实测记录 1 份（含下载 / 上传 / 延迟）"
+     ],
+     "need": [
+      "同一环境下至少 3 份含晚高峰的速度样本",
+      "丢包率"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 1
+  },
+  "invisible": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 70,
+     "basis": "单时段节点响应率 95%（单次样本，封顶 80）"
+    },
+    "speed": {
+     "score": 82,
+     "basis": "站长测速下载中位数 516.73 Mbps，延迟 74 ms（1 个读数，封顶 85）"
+    },
+    "usability": {
+     "score": 90,
+     "basis": "资料：4 个主流平台，另支持 Linux / 路由器，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 90,
+     "basis": "资料价格：入门每 GB ¥0.167，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 79,
+     "basis": "资料：60 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 79,
+     "basis": "资料：在线客服，标注全天服务，退款有明确说明（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 70,
+    "speed": 82,
+    "usability": 90,
+    "pricing": 90,
+    "nodes": 79,
+    "support": 79
+   },
+   "refTotal": 81.2,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "partial",
+     "have": [
+      "站长提供的单一时段节点延迟图 1 份"
+     ],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "partial",
+     "have": [
+      "站长实测记录 1 份（含下载 / 上传 / 延迟）",
+      "节点延迟图"
+     ],
+     "need": [
+      "同一环境下至少 3 份含晚高峰的速度样本",
+      "丢包率"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "partial",
+     "have": [
+      "资料标注的节点地区与数量",
+      "单一时段的节点响应情况"
+     ],
+     "need": [
+      "多时段节点可用性复测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 3
+  },
+  "laddercloud": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 76,
+     "basis": "单时段节点响应率 98%（单次样本，封顶 80）"
+    },
+    "speed": {
+     "score": 75,
+     "basis": "仅节点延迟图，平均 81.8 ms，无下载数据（封顶 75）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 82,
+     "basis": "资料价格：入门每 GB ¥0.200，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 66,
+     "basis": "资料：51 个节点，约 5 个地区（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 75,
+     "basis": "资料：在线客服、工单，标注全天服务，退款无明确支持（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 76,
+    "speed": 75,
+    "usability": 89,
+    "pricing": 82,
+    "nodes": 66,
+    "support": 75
+   },
+   "refTotal": 78.2,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "partial",
+     "have": [
+      "站长提供的单一时段节点延迟图 1 份"
+     ],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "partial",
+     "have": [
+      "节点延迟图（仅延迟，无下载 / 上传）"
+     ],
+     "need": [
+      "下载、上传、抖动、丢包样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "partial",
+     "have": [
+      "资料标注的节点地区与数量",
+      "单一时段的节点响应情况"
+     ],
+     "need": [
+      "多时段节点可用性复测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 3
+  },
+  "worryfree": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 78,
+     "basis": "资料价格：入门每 GB ¥0.190，3 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 74,
+     "basis": "资料：50 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 72,
+     "basis": "资料：在线客服，标注全天服务，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 89,
+    "pricing": 78,
+    "nodes": 74,
+    "support": 72
+   },
+   "refTotal": 71.5,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（7 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "firefly": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 85,
+     "basis": "资料价格：入门每 GB ¥0.167，3 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 69,
+     "basis": "资料：49 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 72,
+     "basis": "资料：在线客服，标注全天服务，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 89,
+    "pricing": 85,
+    "nodes": 69,
+    "support": 72
+   },
+   "refTotal": 72,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（6 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "quanqiuyun": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 60,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5（封顶 65）"
+    },
+    "speed": {
+     "score": 52,
+     "basis": "无任何测速样本（基础分 52）"
+    },
+    "usability": {
+     "score": 90,
+     "basis": "资料：4 个主流平台，另支持 Linux / 路由器，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 89,
+     "basis": "资料价格：入门每 GB ¥0.167，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 79,
+     "basis": "资料：60 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 72,
+     "basis": "资料：工单、Telegram，标注全天服务，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 60,
+    "speed": 52,
+    "usability": 90,
+    "pricing": 89,
+    "nodes": 79,
+    "support": 72
+   },
+   "refTotal": 71.9,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "任何独立测速样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "onlyrabbit": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 89,
+     "basis": "资料价格：入门每 GB ¥0.133，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 83,
+     "basis": "资料：65 个节点，约 7 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 72,
+     "basis": "资料：在线客服，标注全天服务，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 89,
+    "pricing": 89,
+    "nodes": 83,
+    "support": 72
+   },
+   "refTotal": 74,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（10 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "civet": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 81,
+     "basis": "资料价格：入门每 GB ¥0.167，3 种计费周期（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 74,
+     "basis": "资料：50 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 75,
+     "basis": "资料：在线客服、工单，标注全天服务，退款无明确支持（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 89,
+    "pricing": 81,
+    "nodes": 74,
+    "support": 75
+   },
+   "refTotal": 72.2,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（4 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "kuajieyun": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 81,
+     "basis": "资料价格：入门每 GB ¥0.167，3 种计费周期（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 74,
+     "basis": "资料：50 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 62,
+     "basis": "资料：在线客服，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 89,
+    "pricing": 81,
+    "nodes": 74,
+    "support": 62
+   },
+   "refTotal": 70.9,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（5 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "flashleap": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 90,
+     "basis": "资料：4 个主流平台，另支持 Linux / 路由器，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 81,
+     "basis": "资料价格：入门每 GB ¥0.160，3 种计费周期（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 74,
+     "basis": "资料：50 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 70,
+     "basis": "资料：在线客服、工单，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 90,
+    "pricing": 81,
+    "nodes": 74,
+    "support": 70
+   },
+   "refTotal": 71.9,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（5 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "sogoyun": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 60,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5（封顶 65）"
+    },
+    "speed": {
+     "score": 52,
+     "basis": "无任何测速样本（基础分 52）"
+    },
+    "usability": {
+     "score": 90,
+     "basis": "资料：4 个主流平台，另支持 Linux / 路由器，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 89,
+     "basis": "资料价格：入门每 GB ¥0.167，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 77,
+     "basis": "资料：55 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 63,
+     "basis": "资料：工单，标注全天服务，退款无明确支持（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 60,
+    "speed": 52,
+    "usability": 90,
+    "pricing": 89,
+    "nodes": 77,
+    "support": 63
+   },
+   "refTotal": 70.8,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "任何独立测速样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "stardream": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 60,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5（封顶 65）"
+    },
+    "speed": {
+     "score": 52,
+     "basis": "无任何测速样本（基础分 52）"
+    },
+    "usability": {
+     "score": 89,
+     "basis": "资料：4 个主流平台，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 89,
+     "basis": "资料价格：入门每 GB ¥0.167，4 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 74,
+     "basis": "资料：50 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 75,
+     "basis": "资料：在线客服、工单，标注全天服务，退款无明确支持（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 60,
+    "speed": 52,
+    "usability": 89,
+    "pricing": 89,
+    "nodes": 74,
+    "support": 75
+   },
+   "refTotal": 71.5,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "任何独立测速样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（9 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "lightspeed": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 60,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5（封顶 65）"
+    },
+    "speed": {
+     "score": 52,
+     "basis": "无任何测速样本（基础分 52）"
+    },
+    "usability": {
+     "score": 90,
+     "basis": "资料：4 个主流平台，另支持 Linux / 路由器，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 81,
+     "basis": "资料价格：入门每 GB ¥0.167，2 种计费周期，有流量包（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 74,
+     "basis": "资料：50 个节点，约 5 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 67,
+     "basis": "资料：工单、Telegram，标注全天服务，退款无明确支持（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 60,
+    "speed": 52,
+    "usability": 90,
+    "pricing": 81,
+    "nodes": 74,
+    "support": 67
+   },
+   "refTotal": 69.6,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "任何独立测速样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（7 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  },
+  "u1s1": {
+   "state": "insufficient",
+   "stateLabel": "证据不足，暂未完成综合评估",
+   "scoredDims": 0,
+   "ref": {
+    "stability": {
+     "score": 63,
+     "basis": "无连接样本，基础分 55，资料标注专线 +5，有品牌方自测 +3（封顶 65）"
+    },
+    "speed": {
+     "score": 58,
+     "basis": "仅品牌方自测，未采用其数值（固定 58）"
+    },
+    "usability": {
+     "score": 90,
+     "basis": "资料：4 个主流平台，另支持 Linux / 路由器，官方客户端登录，不限设备，可导入第三方客户端（未实际操作，封顶 90）"
+    },
+    "pricing": {
+     "score": 85,
+     "basis": "资料价格：入门每 GB ¥0.167，4 种计费周期（未在结算页核实，封顶 90）"
+    },
+    "nodes": {
+     "score": 82,
+     "basis": "资料：50 个节点，约 8 个地区，标注专线（线路未独立核查，封顶 90）"
+    },
+    "support": {
+     "score": 70,
+     "basis": "资料：在线客服、工单，退款需联系客服确认（无实际工单记录，封顶 90）"
+    }
+   },
+   "shown": {
+    "stability": 63,
+    "speed": 58,
+    "usability": 90,
+    "pricing": 85,
+    "nodes": 82,
+    "support": 70
+   },
+   "refTotal": 73.3,
+   "total": null,
+   "scores": {
+    "stability": null,
+    "speed": null,
+    "usability": null,
+    "pricing": null,
+    "nodes": null,
+    "support": null
+   },
+   "coverage": {
+    "stability": {
+     "level": "none",
+     "have": [],
+     "need": [
+      "至少 14 天、3 个以上时段（含晚高峰）的 6 份以上连接样本",
+      "连接中断记录"
+     ]
+    },
+    "speed": {
+     "level": "vendor",
+     "have": [
+      "品牌方提供的测速（服务商自测）"
+     ],
+     "need": [
+      "独立测试环境下的速度样本"
+     ]
+    },
+    "usability": {
+     "level": "vendor",
+     "have": [
+      "资料中的支持系统、登录方式与订阅条件说明"
+     ],
+     "need": [
+      "10 项客户端操作检查清单的实际体验记录"
+     ]
+    },
+    "pricing": {
+     "level": "vendor",
+     "have": [
+      "用户提供的套餐价格资料（6 个套餐）"
+     ],
+     "need": [
+      "结算页实际价格核实记录及核实日期"
+     ]
+    },
+    "nodes": {
+     "level": "vendor",
+     "have": [
+      "资料标注的节点地区与数量"
+     ],
+     "need": [
+      "节点可用性实测",
+      "线路类型的独立核查"
+     ]
+    },
+    "support": {
+     "level": "vendor",
+     "have": [
+      "资料中的客服渠道、退款与试用说明"
+     ],
+     "need": [
+      "至少 2 条实际工单 / 客服处理记录"
+     ]
+    }
+   },
+   "covered": 0
+  }
+ }
+}

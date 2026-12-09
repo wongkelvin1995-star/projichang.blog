@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Tools from '../components/Tools.astro';
+import Related from '../components/Related.astro';
+---
+<Base title="机场好用程度对比｜2–4 家机场品牌资料条件横向比较工具" description="机场好用程度对比工具：选择 2–4 家机场品牌，并排比较入门价格、每 GB 成本、节点数量、设备与客户端条件、退款试用、测试记录类型与 AUI 状态，数据来自本站品牌资料库。" path="/compare/" crumbs={[{ name: '机场好用程度对比', href: '/compare/' }]}>
+  <h1>机场好用程度对比</h1>
+  <p class="lede">把两到四家品牌放在同一张表里，比较的是可以核对的条件，而不是印象。</p>
+  <Tools show={['compare']} />
+  <section class="section prose">
+    <h2>怎样读这张对比表</h2>
+    <p><strong>先比条件，再比证据。</strong>价格、流量、设备数这类条件可以直接比较；测试记录则要先看类型和时段——两家品牌的延迟图如果分别取自凌晨和晚间，数字之间没有可比性。</p>
+    <p><strong>留意「资料未注明」。</strong>它不等于「没有」或「不支持」，只表示资料文件里没有这一项，需要向服务商确认。</p>
+    <p><strong>AUI 状态一栏目前全部为「证据不足」。</strong>在综合分生成之前，本站不会给出任何两家品牌之间「谁更好用」的结论。比较工具的作用是帮助你按自己的需求排除不合适的选项。</p>
+    <p>不希望读者把对比结果当作排名，所以工具不提供「综合得分」或「推荐指数」。如需按预算与流量筛选全部品牌，请使用<a href="/tools/">需求筛选器</a>。</p>
+  </section>
+  <Related slugs={['comparing-two-airports', 'which-airport-fits-your-needs', 'node-count-vs-quality']} />
+</Base>

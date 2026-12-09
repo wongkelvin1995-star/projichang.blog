@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { FAQ } from '../data/faq';
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }];
+const groups: [string, number, number][] = [['好用的标准与好用指数', 0, 7], ['价格、线路与节点', 7, 11], ['测速与稳定性', 11, 16], ['新手、客户端与设备', 16, 20], ['套餐、成本与售后', 20, 26], ['本站资料与推广', 26, 30]];
+---
+<Base title="好用的机场常见问题｜30 个关于机场使用体验与选购的问答" description="好用的机场常见问题：30 条问答覆盖什么机场好用、机场好用指数如何计算、测速与稳定性怎么看、新手与客户端、套餐成本与退款，以及本站测速数据来源与商业推广披露。" path="/faq/" crumbs={[{ name: '常见问题', href: '/faq/' }]} jsonld={jsonld}>
+  <h1>好用的机场常见问题</h1>
+  <p class="lede">共 {FAQ.length} 条。答案依据本站的评价方法与资料库现状撰写，不对任何品牌作永久稳定或百分之百可用的保证。</p>
+  {groups.map(([name, s, e]) => (
+    <section class="section">
+      <h2>{name}</h2>
+      {FAQ.slice(s, e).map((f) => (<><h3 style="font-size:17px;margin-top:20px">{f.q}</h3><p>{f.a}</p></>))}
+    </section>
+  ))}
+  <p class="small">没有找到答案？可查看<a href="/knowledge/">机场使用知识</a>或通过<a href="/contact/">联系与反馈</a>页面留言。</p>
+</Base>

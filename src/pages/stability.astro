@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import { getCollection } from 'astro:content';
+import { brandBySlug } from '../data/site';
+const tests = (await getCollection('speedtests')).sort((a, b) => a.data.timeWindow.localeCompare(b.data.timeWindow));
+---
+<Base title="好用又稳定的机场｜稳定性的证据要求与现有节点响应记录" description="好用又稳定的机场如何判断？本页解释稳定性需要的样本条件，汇总 5 份单一时段节点响应记录中的超时节点与异常读数，并说明这些记录为什么还不足以得出稳定性结论。" path="/stability/" crumbs={[{ name: '好用又稳定的机场', href: '/stability/' }]}>
+  <h1>好用又稳定的机场</h1>
+  <p class="lede">稳定是指「一段时间内表现一致」。它需要时间跨度，而一张截图没有时间跨度。</p>
+  <section class="section prose">
+    <h2>稳定性的最低证据要求</h2>
+    <p>本站在 <a href="/methodology/">AUI 评价方法</a>中规定：稳定性维度需要至少 6 份连接样本，覆盖至少 14 天、3 个不同时段，并且必须包含 19:00–23:00 的晚高峰，同时记录连接中断次数。目前没有品牌满足这一要求，所以本页不列「稳定的机场名单」。</p>
+    <h2>现有的单时段节点响应记录</h2>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>品牌</th><th>时段</th><th class="num">响应率</th><th>超时节点</th><th>值得注意的读数</th><th>档案</th></tr></thead>
+      <tbody>
+        {tests.map((s) => (
+          <tr><td>{brandBySlug(s.data.brand)?.name}</td><td>{s.data.timeWindow}<br /><span class="small">{s.data.period}</span></td><td class="num">{((s.data.nodesResponded / s.data.nodesTotal) * 100).toFixed(1)}%<br /><span class="small">{s.data.nodesResponded}/{s.data.nodesTotal}</span></td><td>{s.data.timeouts.length ? s.data.timeouts.join('、') : '无'}</td><td>{s.data.notable.length ? s.data.notable.join('；') : '—'}</td><td><a href={`/speedtest/${s.id}/`}>查看</a></td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <section class="section prose">
+    <h2>这些记录可以怎样用</h2>
+    <p>它们适合用来<strong>提出问题</strong>，不适合用来<strong>下结论</strong>。例如：某个地区只有一个节点并且超时，那么依赖该地区的用户应当先确认节点情况；个别节点延迟远高于同地区其他节点，说明同一地区内节点质量并不均匀。但响应率 100% 的记录也只代表那一个小时——五份记录分别取自凌晨、早间、下午、傍晚和晚间，彼此之间不能比较高低。</p>
+    <h2>自己验证稳定性的方法</h2>
+    <ol>
+      <li>选定自己最常用的两个时段（其中一个最好是晚间）。</li>
+      <li>连续两周，每次使用时留意是否出现断线、超时、速度骤降，并简单记录。</li>
+      <li>遇到问题时切换同地区其他节点，区分是单节点问题还是整体问题。</li>
+      <li>先排除本地网络因素（Wi-Fi、路由器、运营商故障）。</li>
+    </ol>
+    <p>资料中「晚高峰不降速」「稳定」之类的描述属于服务商自述。阅读时可以对照：该品牌有没有晚高峰时段的测试数据？如果唯一的测试在凌晨或下午，这类描述就还没有对应的证据。</p>
+  </section>
+  <Related slugs={['judging-stability', 'how-to-read-speedtest', 'network-environment-factors']} />
+</Base>

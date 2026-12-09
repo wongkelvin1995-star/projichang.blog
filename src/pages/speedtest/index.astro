@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import Related from '../../components/Related.astro';
+import { getCollection } from 'astro:content';
+import { BRANDS, brandBySlug, testLabel } from '../../data/site';
+import images from '../../data/speedtest-images.json';
+const tests = (await getCollection('speedtests')).sort((a, b) => a.data.timeWindow.localeCompare(b.data.timeWindow));
+const withArchive = new Set(tests.map((t) => t.data.brand));
+---
+<Base title="机场真实测速研究｜节点延迟档案、测试条件与数据解读" description={`机场真实测速研究中心：收录 ${tests.length} 份站长提供的节点延迟测试档案，每份包含原图、测试条件、分地区数据表与八段解说，并汇总 20 家品牌的测速记录类型，说明各类测速能证明什么。`} path="/speedtest/" crumbs={[{ name: '机场真实测速研究', href: '/speedtest/' }]}>
+  <h1>机场真实测速研究</h1>
+  <p class="lede">机场真实网络表现与使用体验研究中心。每一份测速记录都写明：谁测的、什么时候测的、测的是什么、不能证明什么。</p>
+  <p class="note warn">本页所有记录均为历史测试资料，不是实时监测。延迟图为站长提供的整理图，本站未独立复测；五份记录取自不同时段，<strong>不能用于品牌之间的横向比较</strong>。</p>
+
+  <section class="section">
+    <h2>测速档案（{tests.length} 份）</h2>
+    {tests.map((s) => {
+      const b = brandBySlug(s.data.brand)!;
+      const img = (images as any)[s.data.brand];
+      return (
+        <article class="brand-entry speed-row">
+          <a href={`/speedtest/${s.id}/`}><img src={img.small} alt={s.data.imageAlt} width="140" height={Math.round((140 * img.height) / img.width)} loading="lazy" style="border:1px solid var(--color-line);max-height:190px;object-fit:cover;object-position:top" /></a>
+          <div>
+            <h3><a href={`/speedtest/${s.id}/`}>{b.name}：{s.data.timeWindow} 节点延迟档案</a></h3>
+            <div class="brand-meta"><span class="tag">{s.data.period}</span><span class="tag tag-mute">{s.data.testDate}</span></div>
+            <p>统计 {s.data.nodesTotal} 个节点，响应 {s.data.nodesResponded} 个，超时 {s.data.nodesTimeout} 个；平均延迟 {s.data.avgMs} ms，范围 {s.data.minMs}–{s.data.maxMs} ms。下载、上传、抖动、丢包：图中未包含。</p>
+            <p class="small"><a href={`/speedtest/${s.id}/`}>查看档案与八段解说 →</a></p>
+          </div>
+        </article>
+      );
+    })}
+  </section>
+
+  <section class="section">
+    <h2>各时段数据汇总</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>时段（北京时间）</th><th class="num">节点</th><th class="num">响应率</th><th class="num">平均延迟</th><th class="num">最低</th><th class="num">最高</th></tr></thead>
+        <tbody>
+          {tests.map((s) => <tr><td>{brandBySlug(s.data.brand)?.name}</td><td>{s.data.timeWindow}</td><td class="num">{s.data.nodesTotal}</td><td class="num">{((s.data.nodesResponded / s.data.nodesTotal) * 100).toFixed(1)}%</td><td class="num">{s.data.avgMs} ms</td><td class="num">{s.data.minMs} ms</td><td class="num">{s.data.maxMs} ms</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">表格按时段排列，仅为汇总展示。不同品牌的测试时段、日期均不相同，延迟高低不构成优劣比较。</p>
+  </section>
+
+  <section class="section">
+    <h2>20 家品牌的测速记录类型</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>记录类型</th><th>记录明细</th><th>独立档案</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{testLabel(b)}</td><td>{b.tests.length ? b.tests.map((t) => `【${t.kind}】${t.title}`).join('；') : (b.testNotes.join('；') || '资料库暂无记录')}</td><td>{withArchive.has(b.slug) ? <a href={`/speedtest/${b.slug}/`}>有</a> : '—'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small">飞猫云有延迟图的文字数据但未提供图片，浪网的延迟图资料标注为待补，因此两家暂无独立档案；文字记录见各自品牌页。</p>
+  </section>
+
+  <section class="section prose">
+    <h2>三类测速各能证明什么</h2>
+    <p><strong>客户端节点延迟图。</strong>读数来自客户端对每个节点的延迟探测，单位毫秒。它能说明该时段节点是否有响应、各地区延迟的大致结构。它不包含下载与上传速度，也不能说明连接在使用过程中是否稳定。客户端延迟通常是握手类测量，与 ping 值、与访问具体网站的延迟都不是同一个数字。</p>
+    <p><strong>站长实测（测速工具）。</strong>包含下载、上传、延迟、抖动，有时还有流媒体播放与服务连通性。它针对单个节点、单个时刻。资料库中同一品牌的两次实测，下载速度一次为 191 Mbps、一次为十几 Mbps，说明这类读数对时段和节点非常敏感。</p>
+    <p><strong>品牌方提供测速。</strong>服务商使用高带宽测试线路（资料中为 9 Gbps）进行的批量测试，读数反映节点带宽上限，同时也会暴露异常节点（速度为 0 或仅有若干 KB/s）。它不代表家用宽带下的日常速度。</p>
+    <h2>图片处理说明</h2>
+    <p>原始图片保存在项目的 <code>data/raw/speedtests/</code> 目录，网页展示版本仅做了尺寸与格式压缩（WebP），未修改任何数字。图片中的重要数据都同时以文字和表格形式呈现在档案页中。图中的宣传性文字（适合人群、推荐语）属于图片原作者的表述，不代表本站结论。</p>
+  </section>
+  <Related slugs={['how-to-read-speedtest', 'is-lower-latency-better', 'fast-download-poor-experience']} />
+</Base>

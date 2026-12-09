@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import { BRANDS } from '../data/site';
+const kv = (b: any, key: string) => b.sections.client?.blocks.find((x: any) => x.type === 'kv' && x.key === key)?.value;
+---
+<Base title="机场客户端使用体验｜易用性评价清单与各品牌客户端条件" description="机场客户端使用体验研究：公开本站的 10 项客户端易用性检查清单，整理 20 家品牌的支持系统、登录方式、第三方客户端与订阅链接获取条件，并说明目前尚无实际体验记录。" path="/client-experience/" crumbs={[{ name: '机场客户端使用体验', href: '/client-experience/' }]}>
+  <h1>机场客户端使用体验</h1>
+  <p class="lede">客户端是用户每天真正接触的部分。本页给出评价清单与资料条件；界面与流畅度的评价需要实际记录，目前暂缺。</p>
+  <p class="note warn">本站尚无第一手的客户端体验记录，因此本页不对任何品牌客户端的界面、流畅度或稳定性作评价，所有品牌的易用性维度均为「待评估」。</p>
+  <section class="section">
+    <h2>客户端易用性 10 项检查清单</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>检查项</th><th>看什么</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>安装包获取</td><td>是否只需官网用户中心即可下载，来源是否明确</td></tr>
+          <tr><td>2</td><td>安装过程</td><td>是否需要额外组件、是否触发系统安全提示及有无说明</td></tr>
+          <tr><td>3</td><td>登录</td><td>账号登录后是否自动获取节点，无需手动导入</td></tr>
+          <tr><td>4</td><td>节点列表</td><td>地区分组是否清晰，是否显示延迟</td></tr>
+          <tr><td>5</td><td>连接提示</td><td>连接成功或失败是否有明确反馈</td></tr>
+          <tr><td>6</td><td>节点切换</td><td>切换是否需要断开重连，耗时多久</td></tr>
+          <tr><td>7</td><td>分流模式</td><td>规则模式与全局模式是否易于理解和切换</td></tr>
+          <tr><td>8</td><td>多设备登录</td><td>多台设备同时在线是否正常，有无提示</td></tr>
+          <tr><td>9</td><td>故障自助</td><td>出现问题时是否有诊断信息或指引</td></tr>
+          <tr><td>10</td><td>更新方式</td><td>客户端更新是否有通知，是否需要重新配置</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">每项 0–10 分，须附实际操作记录，合计即易用性维度得分。详见<a href="/methodology/">评价方法</a>。</p>
+  </section>
+  <section class="section">
+    <h2>各品牌客户端条件（资料原文）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>支持系统</th><th>使用方式</th><th>第三方客户端</th><th>订阅链接获取</th><th>下载渠道</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.systems ?? '资料未注明'}</td><td>{b.usage ?? '资料未注明'}</td><td>{b.thirdParty ?? '资料未注明'}</td><td>{b.subscription ?? '资料未注明'}</td><td>{kv(b, '下载渠道') ?? '资料未注明'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section prose">
+    <h2>从资料能读出的三点</h2>
+    <p><strong>官方客户端是主流入口。</strong>资料库中的品牌几乎都以官方客户端、账号登录为主要使用方式，这对不熟悉代理配置的用户是有利条件。</p>
+    <p><strong>第三方客户端并非默认可用。</strong>多数品牌写明订阅链接不在用户中心显示，需要联系客服获取；个别品牌的概述与明细对是否支持第三方客户端说法不一致（已记录在资料核查报告中）。依赖 Clash、Shadowrocket 等客户端的用户应在购买前向客服确认。</p>
+    <p><strong>iOS 与特殊设备需要单独确认。</strong>iOS 的获取方式、电视盒子与软路由的支持情况，资料中多写「请咨询客服」。</p>
+  </section>
+  <Related slugs={['what-makes-good-client', 'multi-device-conditions', 'beginner-choosing-by-client', 'why-simplicity-matters']} />
+</Base>

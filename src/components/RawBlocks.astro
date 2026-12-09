@@ -1,0 +1,25 @@
+---
+import type { Block } from '../data/site';
+interface Props { blocks: Block[]; hideKeys?: string[] }
+const { blocks, hideKeys = [] } = Astro.props;
+// 推广链接在页面上统一以带 rel 的按钮呈现，这里不重复输出裸链接
+const kvs = blocks.filter((b) => b.type === 'kv' && !hideKeys.includes((b as any).key)) as { type: 'kv'; key: string; value: string }[];
+const rest = blocks.filter((b) => b.type !== 'kv');
+---
+{kvs.length > 0 && (
+  <dl class="facts">
+    {kvs.map((b) => (<><dt>{b.key}</dt><dd>{b.value}</dd></>))}
+  </dl>
+)}
+{rest.map((b) =>
+  b.type === 'group' ? (
+    <div class="raw-list"><strong>{b.title}</strong><ul>{b.items.map((i) => <li>{i}</li>)}</ul></div>
+  ) : b.type === 'record' ? (
+    <div class="raw-record">
+      <h4>【{b.kind}】{b.title}</h4>
+      <ul>{b.lines.map((l) => <li>{l}</li>)}</ul>
+    </div>
+  ) : (
+    <p class="raw-list">{(b as any).text}</p>
+  ),
+)}

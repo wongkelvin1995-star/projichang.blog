@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="站内搜索｜好用的机场" description="在好用的机场站内搜索品牌资料、测速档案、专题页面与原创文章。搜索在浏览器本地完成，搜索词不会上传。" path="/search/" crumbs={[{ name: '站内搜索', href: '/search/' }]} noindex>
+  <h1>站内搜索</h1>
+  <form class="head-search" id="sform" role="search" style="margin-bottom:16px" data-pagefind-ignore>
+    <input type="search" id="sq" name="q" placeholder="输入关键词，例如：年付、延迟、灵动云" aria-label="搜索关键词" style="flex:1;width:auto" />
+    <button type="submit">搜索</button>
+  </form>
+  <p class="small" id="sstat" aria-live="polite" data-pagefind-ignore>输入关键词开始搜索。</p>
+  <ul class="article-list" id="sres" data-pagefind-ignore></ul>
+  <script is:inline>
+    (function () {
+      var q = document.getElementById('sq'), stat = document.getElementById('sstat'), res = document.getElementById('sres'), pf = null, seq = 0;
+      async function load() { if (!pf) { pf = await import('/pagefind/pagefind.js'); await pf.options({ excerptLength: 40 }); } return pf; }
+      async function run() {
+        var term = q.value.trim(), my = ++seq;
+        if (!term) { res.innerHTML = ''; stat.textContent = '输入关键词开始搜索。'; return; }
+        stat.textContent = '搜索中…';
+        try {
+          var p = await load(), r = await p.search(term);
+          var items = await Promise.all(r.results.slice(0, 30).map(function (x) { return x.data(); }));
+          if (my !== seq) return;
+          stat.textContent = '「' + term + '」共找到 ' + r.results.length + ' 个页面' + (r.results.length > 30 ? '，显示前 30 个' : '') + '。';
+          res.innerHTML = items.map(function (d) { return '<li><h3><a href="' + d.url + '">' + (d.meta.title || d.url) + '</a></h3><p>' + d.excerpt + '</p></li>'; }).join('');
+        } catch (e) { stat.textContent = '搜索索引未能加载（本地开发模式下需先执行构建）。'; }
+      }
+      document.getElementById('sform').addEventListener('submit', function (e) { e.preventDefault(); history.replaceState(null, '', '?q=' + encodeURIComponent(q.value.trim())); run(); });
+      var t; q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 250); });
+      var init = new URLSearchParams(location.search).get('q'); if (init) { q.value = init; run(); }
+    })();
+  </script>
+</Base>

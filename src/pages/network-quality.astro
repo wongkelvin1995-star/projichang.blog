@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import { BRANDS } from '../data/site';
+const groups = (b: any) => b.sections.network?.blocks.filter((x: any) => x.type === 'group').map((g: any) => `${g.title}：${g.items.join('；')}`) ?? [];
+const kv = (b: any, key: string) => b.sections.network?.blocks.find((x: any) => x.type === 'kv' && x.key === key)?.value;
+---
+<Base title="机场节点质量研究｜节点地区、线路类型与倍率资料对照" description="机场节点质量研究：对照 20 家品牌资料中的节点地区与数量、各地区节点分布、线路类型、协议与倍率，解释 IEPL、IPLC、BGP 等线路名称的含义，以及为什么线路信息需要独立核验。" path="/network-quality/" crumbs={[{ name: '机场节点质量研究', href: '/network-quality/' }]}>
+  <h1>机场节点质量研究</h1>
+  <p class="lede">节点的数量写在资料里，节点的质量写在长期的使用记录里。本页整理前者，并说明后者该怎么看。</p>
+  <section class="section prose">
+    <h2>节点质量看哪几项</h2>
+    <ul>
+      <li><strong>对口：</strong>你常用的地区有没有足够数量的节点。</li>
+      <li><strong>可用：</strong>高峰时段节点的响应率，以及是否有长期超时的节点。</li>
+      <li><strong>均匀：</strong>同一地区内各节点的延迟是否接近，还是个别节点明显偏高。</li>
+      <li><strong>线路：</strong>入口与出口的线路类型，以及倍率是否为 1x。</li>
+    </ul>
+    <h2>线路名称是什么意思</h2>
+    <p>IPLC 与 IEPL 指国际专线类产品，通常不经过公共互联网的国际出口；BGP 多指多运营商接入的入口优化；「直连」指不经中转。这些名称可以帮助理解服务商的设计思路，但资料中的线路类型<strong>全部是服务商自述</strong>，本站没有独立核验。资料文件自身也提醒：节点名称里带有 IEPL 字样，不代表线路类型经过验证。</p>
+    <h2>各品牌节点资料</h2>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>品牌</th><th>节点地区与数量</th><th>分布 / 线路明细</th><th>线路类型</th><th>协议</th><th>倍率</th></tr></thead>
+      <tbody>
+        {BRANDS.map((b) => (
+          <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{b.nodeRegions ?? '资料未注明'}</td><td>{kv(b, '各地区节点数') ?? (groups(b).join(' ') || '资料未注明')}</td><td>{b.lineType ?? '见明细'}</td><td>{b.protocol ?? '资料未注明'}</td><td>{b.multiplier ?? '资料未注明'}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <section class="section prose">
+    <h2>资料中值得留意的情况</h2>
+    <p>核对资料时发现，部分品牌的节点清单与测速样本对不上：有的清单列出十几个地区，分项数量却只覆盖其中几个；有的清单总数与品牌方测速的节点数不同，地区构成也有出入；有的品牌存在三四种不同口径的节点总数。这些不一致已记录在资料核查报告中，品牌页面按原文展示并加以说明。</p>
+    <p>从<a href="/speedtest/">延迟图档案</a>还能看到节点不均匀的实例：同一地区内个别节点延迟超过 200 ms，或一个地区仅有的节点超时。对依赖特定地区的用户来说，这比节点总数更重要。</p>
+    <p>结论：节点数量只是选择范围，是否好用要看你需要的地区在你使用的时段有多少节点可用。</p>
+  </section>
+  <Related slugs={['node-count-vs-quality', 'is-lower-latency-better', 'judging-stability']} />
+</Base>

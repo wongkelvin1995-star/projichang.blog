@@ -1,0 +1,247 @@
+---
+import { BRANDS, testLabel, AUI } from '../data/site';
+interface Props { show?: string[]; headingLevel?: 'h2' | 'h3' }
+const { show = ['filter', 'compare', 'cost', 'pergb', 'checklist'] } = Astro.props;
+const data = BRANDS.map((b) => ({
+  slug: b.slug,
+  name: b.name,
+  devices: b.devices || '资料未注明',
+  systems: b.systems || '资料未注明',
+  usage: b.usage || '资料未注明',
+  thirdParty: b.thirdParty || '资料未注明',
+  refund: b.refund || '资料未注明',
+  trial: b.trial || '资料未注明',
+  nodes: b.nodeCount,
+  line: b.lineType || '资料未注明',
+  test: testLabel(b),
+  ownerTest: /站长/.test(testLabel(b)),
+  aui: AUI.brands[b.slug].state === 'scored' ? String(AUI.brands[b.slug].total) : '证据不足',
+  plans: b.plans.filter((p) => p.trafficGB).map((p) => ({ n: p.name, t: p.type, g: p.trafficGB, m: p.trafficMonthly, p: p.prices })),
+}));
+const CHECK = [
+  ['价格', '已在结算页确认实付金额，并确认优惠码是否适用于所选套餐'],
+  ['价格', '已把年付 / 季付价格换算成月均成本，与月付做过比较'],
+  ['流量', '已估算自己每月大致用量，所选档位不过多也不过少'],
+  ['流量', '已确认流量重置日、未用完是否结转、用完后的重置包价格'],
+  ['兼容性', '已确认自己的每一台设备（含 iOS、电视、路由器）的使用方式'],
+  ['兼容性', '如需第三方客户端，已向客服确认订阅链接的获取条件'],
+  ['退款条件', '已取得退款条件的明确说明（最好是客服的书面答复）'],
+  ['服务限制', '已了解设备数限制、倍率、限速及禁止用途等条款'],
+  ['资料真实性', '已核对官网域名，确认不是仿冒站或第三方转售'],
+  ['资料真实性', '已查看与自己使用时段接近的测速记录，并了解其局限'],
+  ['个人需求', '首次购买选择了月付或最小套餐，先在常用时段试用'],
+  ['个人需求', '已了解并确认遵守所在地适用的法律法规及服务条款'],
+];
+---
+<script type="application/json" id="tool-data" set:html={JSON.stringify(data)}></script>
+
+{show.includes('filter') && (
+  <div class="tool" id="tool-filter">
+    <h3>好用的机场需求筛选器</h3>
+    <p class="small">按预算、流量和计费周期筛选资料库中的周期套餐。结果按月均成本排序，只是条件匹配，不是推荐排名；本工具不生成「适配分数」。</p>
+    <div class="form-row">
+      <label>月均预算上限（¥）<input type="number" id="f-budget" min="0" step="1" value="30" /></label>
+      <label>每月流量至少（GB）<input type="number" id="f-gb" min="0" step="10" value="100" /></label>
+      <label>计费周期
+        <select id="f-cycle"><option value="month">月付</option><option value="quarter">季付</option><option value="half">半年付</option><option value="year">年付</option></select>
+      </label>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="f-owner" /> 只看有站长测试记录的品牌</label>
+      <label><input type="checkbox" id="f-third" /> 资料标注支持第三方客户端</label>
+      <label><input type="checkbox" id="f-ios" /> 资料标注支持 iOS</label>
+    </div>
+    <div class="result" id="f-out" aria-live="polite"></div>
+  </div>
+)}
+
+{show.includes('compare') && (
+  <div class="tool" id="tool-compare">
+    <h3>机场品牌体验比较器</h3>
+    <p class="small">选择 2–4 家品牌横向对比资料条件。所有字段为用户提供资料，本站未独立核实。</p>
+    <div class="form-row">
+      {[0, 1, 2, 3].map((i) => (
+        <label>品牌 {i + 1}{i > 1 && '（可选）'}
+          <select class="c-sel" data-i={i}>
+            <option value="">—</option>
+            {BRANDS.map((b, bi) => <option value={b.slug} selected={bi === i && i < 2}>{b.name}</option>)}
+          </select>
+        </label>
+      ))}
+    </div>
+    <div id="c-out" aria-live="polite"></div>
+  </div>
+)}
+
+{show.includes('cost') && (
+  <div class="tool" id="tool-cost">
+    <h3>机场长期使用成本计算器</h3>
+    <p class="small">选择资料库中的周期套餐，比较按月续费与长周期付款在 3 个月、半年、一年的累计支出。</p>
+    <div class="form-row">
+      <label>品牌<select id="k-brand">{BRANDS.map((b) => <option value={b.slug}>{b.name}</option>)}</select></label>
+      <label>套餐<select id="k-plan"></select></label>
+    </div>
+    <div id="k-out" aria-live="polite"></div>
+  </div>
+)}
+
+{show.includes('pergb') && (
+  <div class="tool" id="tool-pergb">
+    <h3>套餐每 GB 成本计算器</h3>
+    <p class="small">手动输入任意套餐。计算时会把价格和流量统一到同一周期。</p>
+    <div class="form-row">
+      <label>价格（¥）<input type="number" id="g-price" min="0" step="0.01" value="204" /></label>
+      <label>计费周期
+        <select id="g-months"><option value="1">月付（1 个月）</option><option value="3">季付（3 个月）</option><option value="6">半年付（6 个月）</option><option value="12" selected>年付（12 个月）</option><option value="0">一次性（不限时）</option></select>
+      </label>
+      <label>流量（GB）<input type="number" id="g-gb" min="1" step="1" value="100" /></label>
+      <label>流量周期
+        <select id="g-per"><option value="month">每月重置</option><option value="total">整个周期共用 / 不限时</option></select>
+      </label>
+    </div>
+    <div class="result" id="g-out" aria-live="polite"></div>
+  </div>
+)}
+
+{show.includes('checklist') && (
+  <div class="tool" id="tool-checklist">
+    <h3>消费者购买前检查清单</h3>
+    <p class="small">勾选状态只保存在你的浏览器本地，不会上传。<span id="ck-count"></span></p>
+    <ul class="checklist">
+      {CHECK.map(([cat, text], i) => (
+        <li><label><input type="checkbox" class="ck" data-i={i} /><span><span class="tag">{cat}</span> {text}</span></label></li>
+      ))}
+    </ul>
+    <button class="btn btn-ghost" type="button" id="ck-reset">清空勾选</button>
+  </div>
+)}
+
+<script is:inline>
+(function () {
+  var D = JSON.parse(document.getElementById('tool-data').textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  var M = { month: 1, quarter: 3, half: 6, year: 12 };
+  var L = { month: '月付', quarter: '季付', half: '半年付', year: '年付' };
+  var yuan = function (n) { return '¥' + (Math.round(n * 100) / 100).toString(); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  // 1 筛选器
+  if ($('tool-filter')) {
+    var runF = function () {
+      var budget = parseFloat($('f-budget').value), gb = parseFloat($('f-gb').value) || 0, cyc = $('f-cycle').value;
+      var rows = [];
+      D.forEach(function (b) {
+        if ($('f-owner').checked && !b.ownerTest) return;
+        if ($('f-third').checked && !/支持/.test(b.thirdParty)) return;
+        if ($('f-ios').checked && !/iOS/i.test(b.systems)) return;
+        b.plans.forEach(function (p) {
+          if (p.t !== 'cycle' || p.p[cyc] == null || p.g < gb) return;
+          var avg = p.p[cyc] / M[cyc];
+          if (!isNaN(budget) && avg > budget) return;
+          rows.push({ b: b, p: p, avg: avg });
+        });
+      });
+      rows.sort(function (a, c) { return a.avg - c.avg; });
+      if (!rows.length) { $('f-out').innerHTML = '没有符合条件的周期套餐。可以放宽预算或流量，或更换计费周期（部分品牌资料中没有该周期的价格）。'; return; }
+      $('f-out').innerHTML = '<p>符合条件的套餐 <strong>' + rows.length + '</strong> 个（按月均成本由低到高）：</p><div class="table-wrap"><table><thead><tr><th>品牌</th><th>套餐</th><th class="num">每月流量</th><th class="num">' + L[cyc] + '价格</th><th class="num">月均</th><th class="num">每 GB</th><th>测试记录</th></tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><td><a href="/brands/' + r.b.slug + '/">' + esc(r.b.name) + '</a></td><td>' + esc(r.p.n) + '</td><td class="num">' + r.p.g + ' GB</td><td class="num">' + yuan(r.p.p[cyc]) + '</td><td class="num">' + yuan(r.avg) + '</td><td class="num">¥' + (r.avg / r.p.g).toFixed(3) + '</td><td>' + esc(r.b.test) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    };
+    ['f-budget', 'f-gb', 'f-cycle', 'f-owner', 'f-third', 'f-ios'].forEach(function (id) { $(id).addEventListener('input', runF); });
+    runF();
+  }
+
+  // 2 比较器
+  if ($('tool-compare')) {
+    var sels = [].slice.call(document.querySelectorAll('.c-sel'));
+    var entry = function (b) { var c = b.plans.filter(function (p) { return p.t === 'cycle' && p.p.month != null && !/限时/.test(p.n); }).sort(function (x, y) { return x.p.month - y.p.month; })[0]; return c; };
+    var runC = function () {
+      var picked = [];
+      sels.forEach(function (s) { if (s.value && picked.indexOf(s.value) < 0) picked.push(s.value); });
+      if (picked.length < 2) { $('c-out').innerHTML = '<div class="result">请至少选择 2 家不同的品牌。</div>'; return; }
+      var bs = picked.map(function (s) { return D.filter(function (b) { return b.slug === s; })[0]; });
+      var rows = [
+        ['入门周期套餐', function (b) { var e = entry(b); return e ? esc(e.n) + '：' + yuan(e.p.month) + '/月，' + e.g + ' GB' : '—'; }],
+        ['入门档每 GB', function (b) { var e = entry(b); return e ? '¥' + (e.p.month / e.g).toFixed(3) : '—'; }],
+        ['入门档年付', function (b) { var e = entry(b); return e && e.p.year != null ? yuan(e.p.year) + '（月均 ' + yuan(e.p.year / 12) + '）' : '资料无年付价'; }],
+        ['节点数量（资料标注）', function (b) { return b.nodes ? b.nodes + ' 个' : '资料未注明'; }],
+        ['线路类型（服务商自述）', function (b) { return esc(b.line); }],
+        ['设备数', function (b) { return esc(b.devices); }],
+        ['支持系统', function (b) { return esc(b.systems); }],
+        ['使用方式', function (b) { return esc(b.usage); }],
+        ['第三方客户端', function (b) { return esc(b.thirdParty); }],
+        ['退款', function (b) { return esc(b.refund); }],
+        ['试用', function (b) { return esc(b.trial); }],
+        ['测试记录', function (b) { return esc(b.test); }],
+        ['AUI 状态', function (b) { return esc(b.aui); }],
+      ];
+      $('c-out').innerHTML = '<div class="table-wrap"><table><thead><tr><th>对比项</th>' + bs.map(function (b) { return '<th><a href="/brands/' + b.slug + '/">' + esc(b.name) + '</a></th>'; }).join('') + '</tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th>' + bs.map(function (b) { return '<td>' + r[1](b) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    };
+    sels.forEach(function (s) { s.addEventListener('change', runC); });
+    runC();
+  }
+
+  // 3 长期成本
+  if ($('tool-cost')) {
+    var fillPlans = function () {
+      var b = D.filter(function (x) { return x.slug === $('k-brand').value; })[0];
+      $('k-plan').innerHTML = b.plans.filter(function (p) { return p.t === 'cycle' && p.p.month != null; }).map(function (p, i) { return '<option value="' + i + '">' + esc(p.n) + '（' + p.g + ' GB/月）</option>'; }).join('');
+      runK();
+    };
+    var runK = function () {
+      var b = D.filter(function (x) { return x.slug === $('k-brand').value; })[0];
+      var p = b.plans.filter(function (x) { return x.t === 'cycle' && x.p.month != null; })[+$('k-plan').value || 0];
+      if (!p) { $('k-out').innerHTML = '<div class="result">该品牌资料中没有含月付价的周期套餐。</div>'; return; }
+      var spans = [[3, '3 个月'], [6, '半年'], [12, '一年']];
+      var html = '<div class="table-wrap"><table><thead><tr><th>付款方式</th><th class="num">单期价格</th><th class="num">月均成本</th>' + spans.map(function (s) { return '<th class="num">' + s[1] + '累计</th>'; }).join('') + '<th class="num">每 GB</th></tr></thead><tbody>';
+      ['month', 'quarter', 'half', 'year'].forEach(function (c) {
+        if (p.p[c] == null) return;
+        var avg = p.p[c] / M[c];
+        html += '<tr><td>' + L[c] + '</td><td class="num">' + yuan(p.p[c]) + '</td><td class="num">' + yuan(avg) + '</td>' + spans.map(function (s) {
+          var periods = Math.ceil(s[0] / M[c]);
+          return '<td class="num">' + yuan(periods * p.p[c]) + (periods * M[c] > s[0] ? '<br><span class="small">需付满 ' + periods * M[c] + ' 个月</span>' : '') + '</td>';
+        }).join('') + '<td class="num">¥' + (avg / p.g).toFixed(3) + '</td></tr>';
+      });
+      html += '</tbody></table></div><p class="small">价格来自资料库（用户提供资料），未计入优惠码与流量重置包；实付金额以服务商结算页为准。长周期的月均成本是折算值，不代表可以按该价格购买单月。</p>';
+      $('k-out').innerHTML = html;
+    };
+    $('k-brand').addEventListener('change', fillPlans);
+    $('k-plan').addEventListener('change', runK);
+    fillPlans();
+  }
+
+  // 4 每 GB
+  if ($('tool-pergb')) {
+    var runG = function () {
+      var price = parseFloat($('g-price').value), months = +$('g-months').value, gb = parseFloat($('g-gb').value), per = $('g-per').value;
+      if (!(price >= 0) || !(gb > 0)) { $('g-out').textContent = '请输入有效的价格和流量。'; return; }
+      var note = '';
+      if (months === 0 && per === 'month') { per = 'total'; note = '一次性流量包没有月度重置，已按「总流量」计算。'; }
+      var totalGB = per === 'month' ? gb * months : gb;
+      var html = '<strong>每 GB 成本：¥' + (price / totalGB).toFixed(3) + '</strong>（总流量 ' + totalGB + ' GB）';
+      if (months > 0) html += '<br>月均成本：' + yuan(price / months) + '；月均可用流量：' + Math.round((totalGB / months) * 10) / 10 + ' GB';
+      if (months > 1) html += '<br><span class="small">提示：月均成本是长周期价格的折算值，不等于可以单独购买的月付价格。</span>';
+      if (per === 'month' && months > 0) html += '<br><span class="small">按月重置的流量通常不结转，实际每 GB 成本取决于你每月是否用完。</span>';
+      if (note) html += '<br><span class="small">' + note + '</span>';
+      $('g-out').innerHTML = html;
+    };
+    ['g-price', 'g-months', 'g-gb', 'g-per'].forEach(function (id) { $(id).addEventListener('input', runG); });
+    runG();
+  }
+
+  // 5 检查清单
+  if ($('tool-checklist')) {
+    var boxes = [].slice.call(document.querySelectorAll('.ck')), KEY = 'pj-checklist';
+    var saved = [];
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+    var upd = function () {
+      var on = boxes.filter(function (b) { return b.checked; }).map(function (b) { return +b.dataset.i; });
+      try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) {}
+      $('ck-count').textContent = '已完成 ' + on.length + ' / ' + boxes.length + ' 项。';
+    };
+    boxes.forEach(function (b) { b.checked = saved.indexOf(+b.dataset.i) >= 0; b.addEventListener('change', upd); });
+    $('ck-reset').addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); upd(); });
+    upd();
+  }
+})();
+</script>

@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { BRANDS, STATS, SITE, testLabel, yuan, auiStatus } from '../../data/site';
+const reviews = Object.fromEntries((await getCollection('reviews')).map((r) => [r.data.brand, r.data]));
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: '机场使用体验品牌资料库', itemListElement: BRANDS.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, url: `${SITE.url}/brands/${b.slug}/` })) }];
+---
+<Base title="机场使用体验品牌资料库｜20 家机场品牌资料与研究入口" description={`机场使用体验品牌资料库收录 ${STATS.brands} 家机场品牌的套餐价格、节点地区、客户端条件、测速记录类型与已知限制，支持按名称搜索与按条件筛选，全部按资料收录顺序排列。`} path="/brands/" crumbs={[{ name: '品牌资料库', href: '/brands/' }]} jsonld={jsonld}>
+  <h1>机场使用体验品牌资料库</h1>
+  <p class="lede">收录 {STATS.brands} 家品牌、{STATS.plans} 个套餐条目。每个品牌都有一页独立的使用体验研究，写明资料来源、已有证据与已知限制。</p>
+  <p class="note">排列顺序为资料库收录顺序，<strong>不代表测试排名</strong>。全部字段来自用户提供的品牌资料（核查日期 {SITE.dataDate}），本站未独立核实。品牌页含推广链接，见<a href="/disclosure/">披露</a>。</p>
+
+  <div class="tool">
+    <div class="form-row">
+      <label>搜索品牌<input type="search" id="bq" placeholder="输入品牌名称" /></label>
+      <label>测试记录
+        <select id="bt"><option value="">全部</option><option value="站长">有站长样本</option><option value="品牌方">仅品牌方自测</option><option value="暂无">暂无测速记录</option></select>
+      </label>
+      <label>排序
+        <select id="bs"><option value="order">收录顺序</option><option value="price">入门月付由低到高</option><option value="pergb">入门每 GB 由低到高</option><option value="nodes">节点数由多到少</option></select>
+      </label>
+    </div>
+    <p class="small" id="bcount" aria-live="polite"></p>
+  </div>
+
+  <div id="blist">
+    {BRANDS.map((b) => (
+      <article class="brand-entry" data-name={`${b.name} ${b.enName}`.toLowerCase()} data-test={testLabel(b)} data-order={b.order} data-price={b.entry?.month ?? 9999} data-pergb={b.entry?.gb ? b.entry.month / b.entry.gb : 9999} data-nodes={b.nodeCount ?? 0}>
+        <h2 style="font-size:20px;margin:0 0 4px"><a href={`/brands/${b.slug}/`} style="color:var(--color-brand-deep);text-decoration:none">{b.name}</a> <span class="small">{b.enName}</span></h2>
+        <div class="brand-meta">
+          {b.entry && <span class="tag">入门 {yuan(b.entry.month)}/月 · {b.entry.gb} GB</span>}
+          {b.nodeCount && <span class="tag tag-mute">{b.nodeCount} 个节点（资料标注）</span>}
+          <span class="tag tag-mute">{testLabel(b)}</span>
+          <span class="tag">{auiStatus(b.slug)}</span>
+        </div>
+        <p>{reviews[b.slug]?.positioning}</p>
+        <p class="small"><a href={`/brands/${b.slug}/`}>{b.name}使用体验研究 →</a></p>
+      </article>
+    ))}
+  </div>
+  <script is:inline>
+    (function () {
+      var list = document.getElementById('blist'), items = [].slice.call(list.children);
+      var q = document.getElementById('bq'), t = document.getElementById('bt'), s = document.getElementById('bs');
+      function run() {
+        var kw = q.value.trim().toLowerCase(), shown = 0;
+        items.sort(function (a, b) { var k = s.value; return k === 'nodes' ? b.dataset.nodes - a.dataset.nodes : a.dataset[k] - b.dataset[k]; });
+        items.forEach(function (el) {
+          var ok = (!kw || el.dataset.name.indexOf(kw) >= 0) && (!t.value || (t.value === '品牌方' ? el.dataset.test === '品牌方自测' : el.dataset.test.indexOf(t.value) >= 0));
+          el.hidden = !ok; if (ok) shown++; list.appendChild(el);
+        });
+        document.getElementById('bcount').textContent = '显示 ' + shown + ' / ' + items.length + ' 家品牌';
+      }
+      [q, t, s].forEach(function (e) { e.addEventListener('input', run); });
+      run();
+    })();
+  </script>
+</Base>

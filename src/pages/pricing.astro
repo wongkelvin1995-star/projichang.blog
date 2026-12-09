@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import PlanTable from '../components/PlanTable.astro';
+import { BRANDS, STATS, SITE, yuan } from '../data/site';
+const kvT = (b: any) => b.sections.traffic?.blocks.map((x: any) => (x.type === 'kv' ? `${x.key}：${x.value}` : x.text)).filter(Boolean) ?? [];
+---
+<Base title="机场套餐价格与使用成本｜20 家品牌完整套餐表与流量规则" description={`机场套餐价格与使用成本：汇总 ${STATS.brands} 家品牌 ${STATS.plans} 个套餐的月付、季付、年付价格、每月流量与每 GB 成本，附流量重置规则与优惠码条件，支持按价格排序，价格以结算页为准。`} path="/pricing/" crumbs={[{ name: '套餐价格与使用成本', href: '/pricing/' }]}>
+  <h1>机场套餐价格与使用成本</h1>
+  <p class="lede">{STATS.brands} 家品牌、{STATS.plans} 个套餐条目的完整价格资料。先看总表，再看每家的明细与流量规则。</p>
+  <p class="note">价格来自用户提供的品牌资料（{SITE.dataDate}），本站未在结算页逐一核实，实付金额以服务商结算页为准。每 GB 成本为本站按「月付价 ÷ 每月流量」演算。</p>
+
+  <section class="section">
+    <h2>入门与顶档总表</h2>
+    <div class="form-row">
+      <label>排序
+        <select id="psort"><option value="order">收录顺序</option><option value="em">入门月付由低到高</option><option value="eg">入门每 GB 由低到高</option><option value="tg">顶档每 GB 由低到高</option></select>
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table id="ptable">
+        <thead><tr><th>品牌</th><th>入门套餐</th><th class="num">月付</th><th class="num">流量</th><th class="num">每 GB</th><th>顶档套餐</th><th class="num">月付</th><th class="num">流量</th><th class="num">每 GB</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr data-order={b.order} data-em={b.entry?.month ?? 9999} data-eg={b.entry?.gb ? b.entry.month / b.entry.gb : 9999} data-tg={b.top?.gb ? b.top.month / b.top.gb : 9999}>
+              <td><a href={`#p-${b.slug}`}>{b.name}</a></td>
+              <td>{b.entry?.name ?? '—'}</td><td class="num">{yuan(b.entry?.month)}</td><td class="num">{b.entry?.gb ?? '—'} GB</td><td class="num">{b.entry?.gb ? `¥${(b.entry.month / b.entry.gb).toFixed(3)}` : '—'}</td>
+              <td>{b.top?.name ?? '—'}</td><td class="num">{yuan(b.top?.month)}</td><td class="num">{b.top?.gb ?? '—'} GB</td><td class="num">{b.top?.gb ? `¥${(b.top.month / b.top.gb).toFixed(3)}` : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <script is:inline>
+      (function () { var s = document.getElementById('psort'), tb = document.querySelector('#ptable tbody'); s.addEventListener('change', function () { [].slice.call(tb.rows).sort(function (a, b) { return a.dataset[s.value] - b.dataset[s.value]; }).forEach(function (r) { tb.appendChild(r); }); }); })();
+    </script>
+  </section>
+
+  <section class="section prose">
+    <h2>读价格表之前要知道的四件事</h2>
+    <ol>
+      <li><strong>周期流量按月重置。</strong>资料库中的周期套餐普遍不结转，用不完的流量作废。</li>
+      <li><strong>长周期价格是总价。</strong>年付 ¥204 的意思是一次支付 ¥204，折合月均 ¥17 只是演算，不能按 ¥17 单买一个月。</li>
+      <li><strong>优惠码有适用范围。</strong>多数只适用于周期套餐，年付小包、不限时流量包和定制线路通常不适用，部分仅限新用户首单。</li>
+      <li><strong>档位越高不一定单价越低。</strong>资料中有高一档套餐每 GB 单价反而更高、年付价高于两次半年付的情况，已如实保留。</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>各品牌完整套餐明细</h2>
+    {BRANDS.map((b) => (
+      <div id={`p-${b.slug}`} style="margin-bottom:28px">
+        <h3><a href={`/brands/${b.slug}/`}>{b.name}</a>套餐价格</h3>
+        <PlanTable plans={b.plans} />
+        <ul class="small">
+          {b.planNotes.map((n) => <li>{n}</li>)}
+          {kvT(b).map((n: string) => <li>{n}</li>)}
+          {b.coupon && <li>优惠码 {b.coupon}：{b.couponDiscount ?? '折扣见结算页'}</li>}
+        </ul>
+      </div>
+    ))}
+  </section>
+  <Related slugs={['usable-and-cheap', 'annual-plan-or-not', 'value-vs-quality']} />
+</Base>

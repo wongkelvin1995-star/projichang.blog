@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { SITE, ARTICLE_GROUPS } from '../../data/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((a) => ({ params: { slug: a.id }, props: { a, all } }));
+}
+const { a, all } = Astro.props;
+const { Content, headings } = await render(a);
+const d = a.data;
+const pub = d.pubDate.toISOString().slice(0, 10);
+const upd = d.updatedDate.toISOString().slice(0, 10);
+const related = all.filter((x) => x.data.group === d.group && x.id !== a.id);
+const i = all.indexOf(a);
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.title, description: d.description,
+  author: { '@type': 'Person', name: SITE.author, url: SITE.url + '/author/anan/' },
+  publisher: { '@type': 'Person', name: SITE.author },
+  datePublished: pub, dateModified: upd, inLanguage: 'zh-CN', keywords: d.keywords.join(','), mainEntityOfPage: `${SITE.url}/articles/${a.id}/`,
+}];
+---
+<Base title={`${d.seoTitle}｜好用的机场`} description={d.description} path={`/articles/${a.id}/`} crumbs={[{ name: '原创文章', href: '/articles/' }, { name: d.title, href: `/articles/${a.id}/` }]} jsonld={jsonld} ogType="article">
+  <article>
+    <h1>{d.title}</h1>
+    <p class="byline"><span>作者：<a href="/author/anan/">啊南</a></span><span>发布：<time datetime={pub}>{pub}</time></span><span>更新：<time datetime={upd}>{upd}</time></span><span>栏目：{ARTICLE_GROUPS[d.group]}</span></p>
+    <p class="note"><strong>摘要：</strong>{d.summary}</p>
+    <nav class="toc" aria-label="文章目录">
+      <strong>文章目录</strong>
+      <ol>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+    </nav>
+    <div class="prose"><Content /></div>
+    <p class="note small">资料来源：本文引用的品牌事实来自本站<a href="/brands/">品牌资料库</a>（用户提供资料，核查日期 {SITE.dataDate}，本站未独立核实）；评价口径见<a href="/methodology/">评价方法</a>。发现错误请通过<a href="/corrections/">纠错页面</a>反馈。</p>
+    <section class="section">
+      <h2>同栏目文章</h2>
+      <ul>{related.map((r) => <li><a href={`/articles/${r.id}/`}>{r.data.title}</a></li>)}</ul>
+    </section>
+    <nav class="small" style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--color-line);padding-top:12px">
+      <span>{all[i - 1] && <a href={`/articles/${all[i - 1].id}/`}>← {all[i - 1].data.title}</a>}</span>
+      <span style="text-align:right">{all[i + 1] && <a href={`/articles/${all[i + 1].id}/`}>{all[i + 1].data.title} →</a>}</span>
+    </nav>
+  </article>
+</Base>

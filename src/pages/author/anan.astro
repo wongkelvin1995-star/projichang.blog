@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../../data/site';
+const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: SITE.author, url: SITE.url + '/author/anan/', description: '好用的机场编辑，负责品牌资料整理、测速记录解读与消费研究文章撰写。' } }];
+---
+<Base title="作者啊南｜好用的机场编辑与全部署名文章" description="啊南是好用的机场的编辑，负责整理机场品牌资料、解读测速记录并撰写消费研究文章。本页说明作者的写作立场、信息来源与利益关系，并列出全部署名文章。" path="/author/anan/" crumbs={[{ name: '关于本站', href: '/about/' }, { name: '作者啊南', href: '/author/anan/' }]} jsonld={jsonld}>
+  <h1>作者：啊南</h1>
+  <div class="prose">
+    <p>啊南是好用的机场的编辑，负责本站的品牌资料整理、测速记录解读与消费研究文章撰写。</p>
+    <h2>写作立场</h2>
+    <p>本站文章以第三视角撰写：整理可以核对的资料，解释数据的含义与局限，把判断所需的信息交给读者。作者不以个人使用感受代替证据；凡页面上没有标注实际记录的内容，都不是作者的亲身体验。</p>
+    <h2>信息来源</h2>
+    <p>品牌事实来自用户提供的品牌资料文件；测速记录来自站长提供的整理图、站长实测记录与品牌方自测。作者尚未对这些资料进行独立复测，相关页面均已注明。</p>
+    <h2>利益关系</h2>
+    <p>本站包含推广链接并可能因此获得返利，详见<a href="/disclosure/">商业推广关系披露</a>。</p>
+    <h2>关于作者介绍的说明</h2>
+    <p>本页不列出职业履历、从业年限或资质头衔，因为没有可供读者核实的材料。读者可以通过文章中的资料来源与<a href="/methodology/">评价方法</a>判断内容是否可靠。</p>
+    <h2>署名文章（{articles.length} 篇）</h2>
+    <ul>{articles.map((a) => <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>)}</ul>
+  </div>
+</Base>

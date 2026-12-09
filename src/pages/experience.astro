@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Related from '../components/Related.astro';
+import { BRANDS, STATS, testLabel } from '../data/site';
+---
+<Base title="机场真实使用体验研究｜证据类型、记录现状与研究计划" description="机场真实使用体验研究说明本站目前掌握哪些使用体验证据：站长延迟图、站长实测、品牌方自测与资料自述各有多少，哪些品牌尚无记录，以及什么样的记录才算真实使用体验。" path="/experience/" crumbs={[{ name: '使用体验研究', href: '/experience/' }]}>
+  <h1>机场真实使用体验研究</h1>
+  <p class="lede">「真实使用体验」不是一句评价，而是一组可以追溯的记录。本页说明本站现在有什么记录、没有什么记录。</p>
+  <section class="section prose">
+    <h2>什么才算真实使用体验</h2>
+    <p>一条合格的使用体验记录至少包含五项：时间、地点或运营商、设备与客户端、做了什么操作、看到了什么结果。缺少这些要素的描述——例如「速度很快」「非常稳定」——只能算印象，不能算证据。本站在品牌页面中严格区分这两类内容：有记录的写明记录来源，没有记录的写「依据品牌资料」。</p>
+    <p>本站目前<strong>没有以作者身份进行的长期使用记录</strong>，因此不会出现「本站长期使用」之类的表述。现有的全部证据来自站长提供的测试资料和品牌资料文件。</p>
+    <h2>现有证据的四种类型</h2>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>类型</th><th>内容</th><th class="num">数量</th><th>能说明什么</th><th>不能说明什么</th></tr></thead>
+      <tbody>
+        <tr><td>站长延迟图</td><td>单一时段的客户端节点延迟</td><td class="num">{STATS.ownerCharts} 家</td><td>该时段节点是否响应、各地区延迟结构</td><td>下载速度、长期稳定、其他时段</td></tr>
+        <tr><td>站长实测</td><td>测速工具的下载、上传、延迟、抖动与连通性</td><td class="num">{STATS.ownerTests} 份</td><td>单节点在该时刻的带宽与延迟</td><td>其他节点、其他时段</td></tr>
+        <tr><td>品牌方自测</td><td>服务商在高带宽测试线路上的批量测速</td><td class="num">{STATS.vendorTests} 份</td><td>节点带宽上限、哪些节点异常</td><td>家用宽带下的日常速度</td></tr>
+        <tr><td>资料自述</td><td>套餐、节点、客户端、客服等说明</td><td class="num">{STATS.brands} 家</td><td>服务商承诺的条件</td><td>条件是否如实兑现</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <section class="section">
+    <h2>各品牌使用体验证据现状</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>品牌</th><th>测试记录类型</th><th>记录条数</th><th>客户端体验记录</th><th>售后处理记录</th></tr></thead>
+        <tbody>
+          {BRANDS.map((b) => (
+            <tr><td><a href={`/brands/${b.slug}/`}>{b.name}</a></td><td>{testLabel(b)}</td><td class="num">{b.tests.length}</td><td>暂无</td><td>暂无</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section prose">
+    <h2>研究计划与记录格式</h2>
+    <p>后续取得第一手记录时，将按<a href="/methodology/">评价方法</a>规定的格式保存：稳定性样本记录日期、时段、响应率与中断次数；速度样本记录运营商与工具；客户端体验按 10 项清单逐项记录；售后记录保存工单时间线。记录累积到最低要求后，对应维度才会从「部分证据」变为「证据完整」。</p>
+    <p>如果你愿意提供自己的使用记录（需包含上述五项要素），可以通过<a href="/corrections/">资料核查与纠错</a>页面提交。读者提交的记录会标注为「读者提供」，不会与本站记录混在一起。</p>
+  </section>
+  <Related slugs={['why-user-reviews-differ', 'daily-use-experience-factors', 'truly-usable-vs-ordinary-airport']} />
+</Base>

@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import AuiPanel from '../../components/AuiPanel.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import RawBlocks from '../../components/RawBlocks.astro';
+import { getCollection, render } from 'astro:content';
+import { BRANDS, SITE, testLabel, yuan } from '../../data/site';
+
+export async function getStaticPaths() {
+  return BRANDS.map((b) => ({ params: { slug: b.slug }, props: { b } }));
+}
+const { b } = Astro.props;
+const review = (await getCollection('reviews')).find((r) => r.data.brand === b.slug)!;
+const { Content } = await render(review);
+const speed = (await getCollection('speedtests')).find((s) => s.data.brand === b.slug);
+const idx = BRANDS.indexOf(b);
+const prev = BRANDS[idx - 1];
+const next = BRANDS[idx + 1];
+const title = `${b.name}好用吗？使用体验、套餐价格与品牌研究｜好用的机场`;
+const description = `${b.name}好用吗？依据现有品牌资料研究${b.name}的套餐价格（${b.entry ? `入门月付 ¥${b.entry.month}、${b.entry.gb} GB` : '见正文'}）、节点与线路、测速记录、客户端条件及已知限制，说明适合与不适合的使用需求。`;
+const S = b.sections;
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: `${b.name}好用吗？使用体验、套餐价格与品牌研究`,
+  description, author: { '@type': 'Person', name: SITE.author, url: SITE.url + '/author/anan/' },
+  datePublished: SITE.dataDate, dateModified: SITE.dataDate, inLanguage: 'zh-CN', mainEntityOfPage: `${SITE.url}/brands/${b.slug}/`,
+}];
+---
+<Base title={title} description={description} path={`/brands/${b.slug}/`} crumbs={[{ name: '品牌资料库', href: '/brands/' }, { name: b.name, href: `/brands/${b.slug}/` }]} jsonld={jsonld} ogType="article">
+  <article>
+    <h1>{b.name}好用吗？使用体验、套餐价格与品牌研究</h1>
+    <p class="lede">{review.data.positioning}</p>
+    <p class="byline"><span>编辑：<a href="/author/anan/">啊南</a></span><span>资料核查日期：{b.source.checkedAt}</span><span>资料状态：{b.source.status}（本站未独立核实）</span><span>测试记录：{testLabel(b)}</span></p>
+
+    <dl class="facts">
+      <dt>品牌</dt><dd>{b.name}（{b.enName}）</dd>
+      <dt>入门周期套餐</dt><dd>{b.entry ? `${b.entry.name}：${yuan(b.entry.month)}/月，${b.entry.gb} GB/月` : '资料未注明'}</dd>
+      <dt>节点</dt><dd>{b.nodeRegions ?? '资料未注明'}</dd>
+      <dt>线路（服务商自述）</dt><dd>{b.lineType ?? '见下方原始资料'}</dd>
+      <dt>设备数</dt><dd>{b.devices ?? '资料未注明'}</dd>
+      <dt>使用方式</dt><dd>{b.usage ?? '资料未注明'}</dd>
+      <dt>退款</dt><dd>{b.refund ?? '资料未注明'}</dd>
+      <dt>优惠码</dt><dd>{b.coupon ? `${b.coupon}（${b.couponDiscount ?? '折扣见结算页'}）` : '资料未注明'}</dd>
+    </dl>
+
+    {b.promoUrl && (
+      <p class="note warn">
+        <a class="btn" href={b.promoUrl} rel="sponsored nofollow noopener" target="_blank">前往{b.name}官网（推广链接）</a>
+        　这是推广链接，通过它注册或购买时本站可能获得返利。价格与条款以服务商结算页为准。<a href="/disclosure/">推广关系披露</a>
+      </p>
+    )}
+
+    <AuiPanel slug={b.slug} name={b.name} fitFor={review.data.fitFor} notFor={review.data.notFor} cons={review.data.cons} />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <section class="section" style="margin-top:36px">
+      <h2 id="plans">{b.name}完整套餐与价格表</h2>
+      <PlanTable plans={b.plans} />
+      {b.planNotes.length > 0 && <ul class="small">{b.planNotes.map((n) => <li>{n}</li>)}</ul>}
+      <p class="small">可在<a href="/tools/">成本计算器</a>中选择{b.name}的套餐计算长期支出。</p>
+    </section>
+
+    {speed && (
+      <section class="section">
+        <h2 id="speed">{b.name}测速档案</h2>
+        <p>{speed.data.timeWindow}（{speed.data.period}）：统计 {speed.data.nodesTotal} 个节点，响应 {speed.data.nodesResponded} 个，平均延迟 {speed.data.avgMs} ms。<a href={`/speedtest/${speed.id}/`}>查看完整测速档案与原图 →</a></p>
+      </section>
+    )}
+
+    <section class="section">
+      <h2 id="pros">资料显示的优势与已知限制</h2>
+      <div class="grid2">
+        <div class="card"><h3>资料显示的优势</h3><ul>{review.data.pros.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="card"><h3>已知限制</h3><ul>{review.data.cons.map((x) => <li>{x}</li>)}</ul></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 id="raw">{b.name}原始品牌资料（用户提供）</h2>
+      <p class="small">以下内容由原始资料文件结构化而来，文字未改写，包含服务商的自我描述，不代表本站观点。来源：{b.source.file} 第 {b.source.lineStart}–{b.source.lineEnd} 行。</p>
+      {['network', 'traffic', 'client', 'media', 'coupon', 'support', 'purchase', 'tests'].filter((k) => S[k]).map((k) => (
+        <>
+          <h3>{S[k].title}</h3>
+          <RawBlocks blocks={S[k].blocks} hideKeys={['推广链接']} />
+        </>
+      ))}
+    </section>
+
+    <nav class="small" aria-label="相邻品牌" style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--color-line);padding-top:12px">
+      <span>{prev && <a href={`/brands/${prev.slug}/`}>← {prev.name}</a>}</span>
+      <span><a href="/brands/">全部品牌</a> · <a href="/compare/">品牌对比</a> · <a href="/corrections/">资料纠错</a></span>
+      <span>{next && <a href={`/brands/${next.slug}/`}>{next.name} →</a>}</span>
+    </nav>
+  </article>
+</Base>
